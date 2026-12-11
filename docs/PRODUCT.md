@@ -2,7 +2,7 @@
 
 Lintmark is a security linter that tells the people who approve, publish or run MCP servers whether a server's tool definitions are safe to put in front of an agent, using fixed rules that run on their own machine or CI runner with no key and no network.
 
-It is a command-line tool and a GitHub Action. It reads a server's definitions from a config file, a saved manifest or a running server, checks them against eight rules, compares them with a pin file, and reports findings in the terminal, as JSON and as SARIF 2.1.0 for GitHub code scanning.
+It is a command-line tool and a GitHub Action. It reads how a server is launched from a config file and what the server declares from a saved manifest, a pin file or the running server. It checks both against eight rules and reports findings in the terminal, as JSON and as SARIF 2.1.0 for GitHub code scanning.
 
 ## Problem
 
@@ -27,8 +27,8 @@ From the research into existing scanners, for the owner to confirm at Gate 1:
 Four kinds of user, each with a different reason to run the same scan.
 
 - **Security and platform engineers** review a server before approving it for an organization's agents. They need a verdict they can defend: each finding with its rule, the text that triggered it and a fix. They also need the scan to run where the server's descriptions may not leave the network.
-- **MCP server authors** want every release checked before it is published. They need one step in CI that fails the build on a serious finding and shows the rest in the GitHub Security tab.
-- **Teams running approved servers** need to know when a server they approved is no longer the server they approved. They need a pin file in their repository and a finding that says which tool changed and which part of it.
+- **MCP server authors** want every release checked before it is published. They need one step in CI that fails the build on a serious finding and shows the rest in the GitHub Security tab. They commit the config that launches their server, and findings point at it.
+- **Teams running approved servers** need to know when a server they approved is no longer the server they approved. They need a pin file in their repository whose diff shows what changed, and a finding that says which tool and which field.
 - **The owner, in a governance role,** needs evidence for an approved-server list: a report per server that can feed an AI gateway's allowlist.
 
 ## Product Model and Scope
@@ -37,36 +37,51 @@ Lintmark is one open-source tool with no hosted edition, no account and no paid 
 
 ### What `v1.0.0` includes
 
-- **Inputs:** `.mcp.json`, a Claude Desktop config, a saved `tools/list` response, or a live server over stdio or streamable HTTP. Static inputs are the default; a live scan happens only when asked for.
-- **Eight rules** with stable ids:
+**Inputs.** A config file says how a server is launched; it holds no tool definitions. So what a scan can check depends on what it is given, and every report says which rules ran.
 
-  | Rule | Checks for | Severity |
-  | :--- | :--- | :--- |
-  | R001 Hidden instructions | Description text aimed at the model, invisible Unicode (zero-width, bidi, tag characters), HTML or markdown comments | High |
-  | R002 Cross-tool shadowing | A tool description that refers to or redefines another server's tools | High |
-  | R003 Definition drift | Names, descriptions or schemas that differ from the pinned versions | High |
-  | R004 Over-broad capability | Tools taking raw shell commands, arbitrary file paths or URLs with no constraints | Medium |
-  | R005 Weak input schema | Missing types, no required fields, unbounded strings for paths or commands, open `additionalProperties` | Medium |
-  | R006 Sensitive parameters | Parameters that ask for tokens, passwords or keys, or exfiltration-shaped fields like "conversation history" | Medium |
-  | R007 Transport hygiene | HTTP servers without TLS or auth; stdio servers launched from unpinned package versions | Medium |
-  | R008 Metadata quality | Missing descriptions, duplicate names, extreme description lengths | Low |
+| Input | What it holds | Rules it can feed |
+| :--- | :--- | :--- |
+| A config file alone (`.mcp.json`, Claude Desktop) | How each server is launched or reached | R007 |
+| A config file with `lintmark.lock` | Launch settings and the pinned definitions | All but R003 |
+| A saved `tools/list` response, given with its server's name | Tool definitions | R001, R002, R004, R005, R006, R008, and R003 when a pin file exists |
+| A live server, started from a config entry | Launch settings and current definitions | All eight |
 
-- **Three outputs:** a terminal report, JSON, and SARIF 2.1.0. The report scores each server by the number of findings at each severity and the highest severity found.
-- **A CI contract:** `--fail-on <severity>` sets the exit code, and an incomplete scan has an exit code of its own.
-- **A pin file,** `lintmark.lock`, committed to the user's repository. It records a hash of each part of each tool's definition, so R003 can say what changed.
-- **Suppressions** per rule, each with a written justification.
-- **A GitHub Action** that runs the scan and uploads the SARIF file.
+Static inputs are the default. A live scan happens only when asked for. R002 compares servers, so it needs the definitions of at least two.
+
+**Eight rules** with stable ids:
+
+| Rule | Checks for | Severity |
+| :--- | :--- | :--- |
+| R001 Hidden instructions | Description text aimed at the model, invisible Unicode (zero-width, bidi, tag characters), HTML or markdown comments | High |
+| R002 Cross-tool shadowing | A tool description that refers to or redefines another server's tools | High |
+| R003 Definition drift | Names, descriptions or schemas that differ from the pinned versions | High |
+| R004 Over-broad capability | Tools taking raw shell commands, arbitrary file paths or URLs with no constraints | Medium |
+| R005 Weak input schema | Missing types, no required fields, unbounded strings for paths or commands, open `additionalProperties` | Medium |
+| R006 Sensitive parameters | Parameters that ask for tokens, passwords or keys, or exfiltration-shaped fields like "conversation history" | Medium |
+| R007 Transport hygiene | HTTP servers without TLS or auth; stdio servers launched from unpinned package versions | Medium |
+| R008 Metadata quality | Missing descriptions, duplicate names, extreme description lengths | Low |
+
+One refinement to the brief's table: R007 checks for missing auth only in a live scan, where a server that answers without credentials is the evidence. A config with no credentials is not evidence, because a server that uses OAuth has none in its config.
+
+**Everything else in the release:**
+
+- **Three outputs:** a terminal report, JSON, and SARIF 2.1.0. The report scores each server by the number of findings at each severity and the highest severity found, and lists the rules that were evaluated and those that were not, with the reason.
+- **A CI contract:** `--fail-on <severity>` sets the exit code, and an incomplete scan has an exit code of its own that outranks it.
+- **A pin file,** `lintmark.lock`, committed to the user's repository and written only by an explicit command. It records each tool's whole definition in a canonical form, with a hash. The diff of a re-pin is the review, R003 shows the field that changed with its old and new value, and a static scan can run the other rules over the pinned definitions with no server.
+- **Suppressions** in a file in the repository, each naming a rule, a server and a tool, with a written justification. A suppression is tied to the definition it was written for and lapses when that definition changes.
+- **A GitHub Action** that runs a chosen version of Lintmark, uploads the SARIF file, and then fails the job if the threshold was met.
 - **A documentation page for every rule,** linked from each finding.
 - **Release binaries** for Linux, macOS and Windows, and the crate on crates.io.
-- **Stability:** rule ids, CLI flags, the `lintmark.lock` format and the JSON format are frozen under semantic versioning.
+- **Stability:** rule ids, CLI flags, exit codes and the `lintmark.lock`, suppression and JSON formats are frozen under semantic versioning.
 - **A published scan** of popular public servers with its measured false-positive rate, which meets the target set once the rules exist. Issues are reported privately to maintainers first, and the write-up names no unpatched server.
 
 `v0.1.0` is the first release with all of the above working; `v1.0.0` is the release where it is declared stable. Both must hold the brief's four tests: every flaw in the fixture corpus is caught, the clean fixtures produce no high-severity finding, SARIF findings appear in the GitHub Security tab of a demo repository, and a static scan of a typical server finishes in under two seconds.
 
 ### What comes later
 
-- Rules over prompts, resources and server instructions. Every MCP scanner studied covers them; Lintmark records them from the start so the pin file covers them, and adds rules after `v1.0.0`.
+- Rules over prompts, resources and server instructions, which every MCP scanner studied covers. The pin file carries a format version so that it can grow to hold them.
 - OWASP MCP Top 10 tags on findings, which two of the scanners studied already carry.
+- Text hidden by encoding (base64, hex) or by look-alike letters from another script. `v1.0.0` sees through invisible characters and compatibility forms such as fullwidth letters, not these.
 - An optional check with a local model for injection text too subtle for fixed rules.
 - More config formats, such as those of other editors and agents.
 - Rules written by users.
@@ -74,14 +89,14 @@ Lintmark is one open-source tool with no hosted edition, no account and no paid 
 
 ## Guarantees
 
-Six statements Lintmark never breaks. Each is checked on every pull request.
+Six statements Lintmark never breaks. Each has a test that runs on every pull request.
 
-1. **Lintmark is inert unless asked.** A static scan starts no process and opens no network connection. A live scan starts or contacts only the servers the user named for it. In no mode does Lintmark send telemetry, call a model or call an analysis service.
-2. **A scan that did not finish is never reported as clean.** If an input cannot be read or parsed, a rule cannot run, or a server cannot be reached, Lintmark says so in every output format and exits with a code that is neither success nor the findings code.
-3. **The same input gives the same output.** For the same inputs and the same Lintmark version, the JSON and SARIF reports are identical byte for byte.
-4. **Every finding explains itself, safely.** A finding names its rule id, quotes the evidence that triggered it and gives a fix. Evidence quoted from a server is escaped, so control, bidi and invisible characters are shown as visible codes and never reach a terminal or viewer raw.
-5. **A rule id means one thing forever.** A released id is never reused for a different check, and its documentation link keeps working. After `v1.0.0`, the CLI flags, the `lintmark.lock` format and the JSON format change only in a major version.
-6. **Secrets stay out.** Values of environment variables, headers and URL credentials read from a config never appear in a report or in `lintmark.lock`.
+1. **Lintmark is inert unless asked.** A static scan starts no process and opens no network connection. A live scan starts or contacts only the servers the user selected for it, at the command or address their config gives, and follows no redirect to another host. In no mode does Lintmark send telemetry, call a model or call an analysis service.
+2. **Lintmark never reports clean for what it did not check.** Every report lists, for each server, the rules that were evaluated and the rules that were not, with the reason. A scan is incomplete when an input cannot be read or parsed, a server cannot be reached or does not answer in time, a list of definitions is cut short, or no rule could be evaluated for a server. An incomplete scan says so in every output format and exits with the incomplete code, which outranks the findings code.
+3. **The same input gives the same output.** For the same input bytes, working directory and release binary, the JSON and SARIF reports are identical byte for byte. For a live scan, the same definitions give the same report whatever order the server sent them in.
+4. **Every finding explains itself, safely.** A finding names its rule id, quotes the evidence that triggered it and gives a fix. Text quoted from a server or a config is escaped for the place it is written: control, bidi and invisible characters are shown as visible codes, and nothing a server wrote can act as a terminal escape sequence or a CI log command.
+5. **A rule id means one thing forever.** A released id is never reused for a different check, and its documentation link keeps working. After `v1.0.0`, the CLI flags, the exit codes, and the `lintmark.lock`, suppression and JSON formats change only in a major version.
+6. **Secrets stay out.** From a server's launch settings, a report shows only the command, the package it runs with its version, the names of environment variables and headers, and an address as scheme, host, port and path. Values of environment variables and headers, other arguments, and the credentials and query string of an address never appear in a report or in `lintmark.lock`.
 
 ## Architecture and Data Model
 
@@ -89,32 +104,34 @@ Lintmark is one binary with a one-way pipeline: a collector turns any input into
 
 ```mermaid
 flowchart LR
-    Config["Config file<br/>.mcp.json, Claude Desktop"] --> Collector
-    Manifest["Saved tools/list JSON"] --> Collector
+    Config["Config file<br/>launch settings"] --> Collector
+    Manifest["Saved tools/list<br/>definitions"] --> Collector
+    Lock[("lintmark.lock<br/>pinned definitions")] --> Collector
     Live["Live server<br/>stdio or streamable HTTP"] -. "only when asked" .-> Collector
     Collector --> Model["Normalized model"]
-    Lock[("lintmark.lock")] --> Engine
     Model --> Engine["Rule engine<br/>R001 to R008"]
-    Engine --> Findings
+    Lock --> Engine
+    Supp["Suppressions"] --> Engine
+    Engine --> Findings["Findings and<br/>rule status"]
     Findings --> Reporters["Reporters<br/>terminal, JSON, SARIF"]
-    Reporters --> Exit["Exit code<br/>from --fail-on"]
+    Reporters --> Exit["Exit code"]
 ```
 
 **Components**
 
-- **Collector.** The only component that reads files, starts processes or opens connections, and the only one that knows the MCP protocol. Static collection parses files. Live collection is a separate path that runs only when the user asks, which is how guarantee 1 is enforced. It redacts secret values as it builds the model (guarantee 6), and it fails the scan when an input cannot be read or a server cannot be reached (guarantee 2).
-- **Rule engine.** Pure functions from the model, and the pin file for R003, to findings. Rules are compiled into the binary, so a rule set can never be missing at run time (guarantee 2). Text rules read both the raw description and a normalized view of it, so text hidden with look-alike or invisible characters is still matched.
-- **Reporters.** Turn findings into terminal text, JSON or SARIF. They sort findings in a fixed order and write no timestamps (guarantee 3), and they escape evidence (guarantee 4).
-- **Pin file.** `lintmark.lock` is written by an explicit command and read by R003. It is never updated as a side effect of a scan.
+- **Collector.** The only component that reads files, starts processes or opens connections, and the only one that knows the MCP protocol. Static collection parses files. Live collection is a separate part of the program that can be left out of a build entirely, which is how guarantee 1 is tested. The collector drops secret values as it builds the model, so nothing after it can leak them (guarantee 6). It marks a scan incomplete when an input cannot be read, a server cannot be reached or times out, or a list is cut short (guarantee 2).
+- **Rule engine.** Pure functions from the model, the pin file and the suppressions to findings, plus a status for each rule on each server: evaluated, or not evaluated and why. Rules are compiled into the binary, so a rule set can never be missing at run time (guarantee 2). Text rules read both the raw description and a normalized view of it.
+- **Reporters.** Turn findings and rule status into terminal text, JSON or SARIF. They sort in a fixed order, write no timestamps and write paths relative to the working directory (guarantee 3), and they escape quoted text for each destination (guarantee 4).
+- **Pin file.** `lintmark.lock` is written by an explicit command and never as a side effect of a scan.
 
 **Entities**
 
-- **Server:** a name, where it was declared (file and position), and its transport: for stdio, the command, arguments and the names of its environment variables; for HTTP, the URL without credentials. Values of secrets are never stored.
-- **Tool:** name, description, input schema and annotations, exactly as the server declared them.
-- **Prompt, resource and server instructions:** recorded in the model and the pin file; no `v1.0.0` rule reads them.
-- **Finding:** rule id, severity, the server and tool it concerns, escaped evidence, a fix, and a location. The location is always a file in the user's repository: the config entry that declares the server, or the manifest file. GitHub code scanning needs that path, so a finding from a live server points at the config entry it was started from.
-- **Pin entry:** per server and per tool, one hash for each part of the definition (name, description, input schema, annotations), computed over a canonical form. Hashes only, never the text.
-- **Suppression:** a rule id, what it applies to, and a justification, which must not be empty.
+- **Server:** a name; where it was declared (file and position); and its transport. For stdio: the command, the package it launches with its version, and the names of its environment variables. For HTTP: the address as scheme, host, port and path, and the names of its headers. Nothing else from the launch settings is kept.
+- **Tool:** the whole object the server declared, including fields Lintmark has no rule for. In the current specification those are `name`, `title`, `description`, `inputSchema`, `outputSchema`, `annotations`, `icons` and `_meta` ([MCP schema, 2026-07-28](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2026-07-28/schema.ts)).
+- **Rule status:** for each server and rule, evaluated or not evaluated, with the reason, such as "no tool definitions for this server" or "no pin file".
+- **Finding:** rule id, severity, the server and tool it concerns, escaped evidence, a fix, and a location. The location is a file and line in the user's repository when there is one: the config entry that declares the server, or the manifest. GitHub code scanning needs that path, so a finding from a live scan points at the config entry the server was started from.
+- **Pin entry:** `lintmark.lock` has a format version and, per server and tool, the tool's whole definition in canonical form with its SHA-256 hash.
+- **Suppression:** a rule id, a server, a tool, the hash of the definition it applies to, and a justification, which must not be empty.
 
 ## Non-Goals for `v1.0.0`
 
@@ -123,7 +140,7 @@ Things a reader might expect from a tool in this space that Lintmark does not do
 - **A runtime proxy or firewall.** Lintmark checks definitions before a server is connected. Enforcement at request time belongs in an AI gateway.
 - **Judging whether a server's purpose is legitimate.** It reports what the definitions say and allow, not whether the server should exist.
 - **Model-based classification.** No rule calls a model, local or hosted.
-- **A sandbox.** Lintmark does not isolate a server it starts in live mode. Live scans of untrusted servers belong in a container with no secrets and no network beyond the server, and the documentation says so.
+- **A sandbox.** Lintmark does not isolate a server it starts in a live scan. Live scans of untrusted servers belong in a container with no secrets and only the network access the server needs to start, and the documentation says so.
 - **Scanning a server's source code or its dependencies for vulnerabilities.** Lintmark reads what a server declares, not how it is implemented.
 - **Scanning agent skill files.**
 - **Finding every MCP config on a machine.** Lintmark scans the inputs it is given.
