@@ -181,9 +181,17 @@ Asked one at a time on 2026-12-11. Each answer is the option the owner chose, in
 
 **The owner's answer:** "MIT OR Apache-2.0"
 
+### 4. The owner's correction to the first playback
+
+After reading the first playback, the owner wrote:
+
+> I'd also like this available on crates.io as part of `v1.0.0` if we go with Rust as the language.
+
+The playback below carries that change in "What `v1.0.0` means", "Distribution and license" and assumption 3.
+
 ## Playback
 
-Presented to the owner on 2026-12-11. It is confirmed only if a `## Confirmation` heading follows it.
+Presented to the owner on 2026-12-11 and revised the same day after the correction above. It is confirmed only if a `## Confirmation` heading follows it.
 
 ### Product statement
 
@@ -204,7 +212,8 @@ The scope the brief gives v0.1, made stable:
 - the eight rules R001 to R008, the terminal, JSON and SARIF 2.1.0 outputs, `--fail-on` exit codes, the `lintmark.lock` pin file and the GitHub Action all ship;
 - rule ids, CLI flags, the `lintmark.lock` format and the JSON format are frozen under semantic versioning;
 - the false-positive rate on the public-server scan is published and meets the target the brief says is set after week 3;
-- the brief's v0.1 criteria still hold: every flaw in the fixture corpus is caught, the clean fixtures produce no high-severity finding, SARIF findings appear in the GitHub Security tab of a demo repository, and a static scan of a typical server finishes in under two seconds.
+- the brief's v0.1 criteria still hold: every flaw in the fixture corpus is caught, the clean fixtures produce no high-severity finding, SARIF findings appear in the GitHub Security tab of a demo repository, and a static scan of a typical server finishes in under two seconds;
+- if the stack decision is Rust, Lintmark is available on crates.io, as the owner requires.
 
 Outside adoption and the local-model check are not required for `v1.0.0`.
 
@@ -222,7 +231,7 @@ Outside adoption and the local-model check are not required for `v1.0.0`.
 
 ### Distribution and license
 
-Open source under `MIT OR Apache-2.0`, the owner's choice. Distributed as release binaries on GitHub Releases, through a package registry (crates.io in the brief, open with the rest of the stack), and as a GitHub Action, with one documentation page per rule on GitHub Pages.
+Open source under `MIT OR Apache-2.0`, the owner's choice. Distributed as release binaries on GitHub Releases, through a package registry, and as a GitHub Action, with one documentation page per rule on GitHub Pages. The registry is crates.io if the stack decision is Rust, which the owner requires for `v1.0.0`; with any other language the registry is open with the rest of the stack.
 
 ### Non-goals
 
@@ -236,7 +245,7 @@ Each is the agent's, made in place of a question, for the owner to correct.
 
 1. The owner is the only reviewer, so pull requests need zero approvals.
 2. "Single static binary" is a reason the brief gives for Rust, not a requirement of its own. Research weighs it; it does not rule out a stack that needs a runtime.
-3. Because Rust is open, so are the things that follow from it: the "Production Rust" portfolio signal and reserving the crate name on crates.io wait for the stack decision.
+3. Because Rust is open, the "Production Rust" portfolio signal waits for the stack decision. Publishing on crates.io is required for `v1.0.0` only if that decision is Rust. Reserving the crate name also waits for that decision at Gate 1, unless the owner reserves it from their own crates.io account sooner.
 4. "Five weeks part-time" is a plan, not a deadline. The roadmap orders the work and does not date it.
 5. GitHub is the only CI platform with first-class support (the Action and code scanning). Other CI systems use the CLI, its exit codes and its JSON or SARIF files.
 6. The brief's two remaining open questions, whether to add a local-model check after v0.1 and how many public servers the published scan covers, stay open and are not part of what `v1.0.0` means.
