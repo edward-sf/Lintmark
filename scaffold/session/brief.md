@@ -249,3 +249,9 @@ Each is the agent's, made in place of a question, for the owner to correct.
 4. "Five weeks part-time" is a plan, not a deadline. The roadmap orders the work and does not date it.
 5. GitHub is the only CI platform with first-class support (the Action and code scanning). Other CI systems use the CLI, its exit codes and its JSON or SARIF files.
 6. The brief's two remaining open questions, whether to add a local-model check after v0.1 and how many public servers the published scan covers, stay open and are not part of what `v1.0.0` means.
+
+## Confirmation
+
+The owner, on 2026-12-11, after reading the revised playback:
+
+> Yes, confirmed
