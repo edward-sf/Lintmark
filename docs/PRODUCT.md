@@ -15,7 +15,7 @@ From the owner's brief:
 - A server changes a tool's description or schema after a user approved it, and nobody is told.
 - A team installs a server from a registry and connects it the same day, with no review step at all.
 
-From the research into existing scanners, for the owner to confirm at Gate 1:
+From the research into existing scanners:
 
 - A security team cannot use the best-known scanner because it sends tool names and descriptions to a vendor's API, and an offline scan is "not on the roadmap". Source: Snyk Agent Scan, [issue 378](https://github.com/snyk/agent-scan/issues/378).
 - A scanner flags five tools as HIGH tool poisoning because their descriptions say "CRITICAL" and "MUST" about correct API usage, so the reviewer learns to ignore the rule. Source: Cisco MCP Scanner, [issue 235](https://github.com/cisco-ai-defense/mcp-scanner/issues/235) and [issue 237](https://github.com/cisco-ai-defense/mcp-scanner/issues/237).

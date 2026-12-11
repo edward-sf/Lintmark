@@ -1,6 +1,6 @@
 # ADR-0001: A single Rust binary with compiled-in rules
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-11
 - **Decision makers:** `edward-sf` (owner)
 
@@ -121,7 +121,7 @@ The brief's proposal was adopted with changes; ten other directions were weighed
   - the Action uploads before it fails (8);
   - the config parser accepts comments (9);
   - live scans are not sandboxed by Lintmark (10).
-- **A pin file of hashes only,** as the brief words it. Not chosen: the old definition exists nowhere else, so a hash cannot show a reviewer what changed, and a config with a hash-only pin file could not be scanned offline. Its advantage is a small file with no server text in the repository. This is the owner's call at Gate 1.
+- **A pin file of hashes only,** as the brief words it. Not chosen: the old definition exists nowhere else, so a hash cannot show a reviewer what changed, and a config with a hash-only pin file could not be scanned offline. Its advantage is a small file with no server text in the repository. The owner approved storing definitions at Gate 1.
 - **Python with the official Python MCP SDK,** as Agent Scan and Cisco do. This is the strongest alternative: the two most used scanners chose it, the Python SDK is the reference implementation, and rules are quicker to write. Not chosen because its advantages are weakest here and its cost is highest here. Half the reason the peers use Python is model libraries, and Lintmark calls no model. Every runner would need a Python runtime or `uv`, and Agent Scan ended up building standalone binaries on top of its package.
 - **TypeScript on Node,** as the MCP Inspector is. Not chosen: no maintained scanner among the peers uses it (mcp-shield, the one found, has had no push since April 2025), and it also needs a runtime on the runner.
 - **YARA rules, through `yara-x`,** as Cisco and Ramparts do. Not chosen: rule files outside the binary are how Ramparts shipped an install that found nothing, and Lintmark's rules are a fixed, documented set, not a signature feed. YARA would return if user-written rules move from the horizons into a phase.
@@ -154,7 +154,7 @@ The decision buys a tool that installs as one file and can show by test that it 
 - **The default set favours being right over catching everything.** An attack worded mildly lands in the audit set or is missed. Mitigation: the audit set exists for a manual review of an untrusted server, every finding says which set it came from, and the documentation says that a clean default scan is not proof of a safe server.
 - **The corpus is labelled by a person, and a small corpus gives a rough rate.** A server with an unpatched problem is held out of the public corpus, so the rate is measured without it. Mitigation: each rule page states the size of the corpus beside the rate, and the snapshot test turns labelling into small steps.
 - **The repository holds hostile text on purpose.** Fixtures and corpus entries contain injection text, and coding agents read this repository. Mitigation: that text lives in data files under one directory, reports escape it, and the agent instructions say to treat it as data.
-- **A config alone gets one rule, R007, with four checks.** To check definitions offline, a user first pins them with a live scan, or saves a `tools/list` response. Mitigation: every report says which rules ran. The stricter alternative, exiting incomplete whenever a rule was not evaluated, is the owner's call at Gate 1.
+- **A config alone gets one rule, R007, with four checks.** To check definitions offline, a user first pins them with a live scan, or saves a `tools/list` response. Mitigation: every report says which rules ran. The stricter alternative, exiting incomplete whenever a rule was not evaluated, was put to the owner at Gate 1 and not taken.
 - **The pin file holds server text.** It is larger than a file of hashes, and descriptions, including hostile ones, are committed to the user's repository. Mitigation: the text is escaped, and it is the text the user is approving.
 - **Every drift is a High finding,** whether a typo fix or a new instruction. Lintmark shows the change; it does not judge it. No mitigation in `v1.0.0`; grading drift by what it adds is a candidate horizon.
 - **The repository's name becomes part of the product.** Released binaries carry the documentation address, and users' workflows carry the Action's name. GitHub redirects neither after a rename. Mitigation: none; the owner and repository name are fixed from the first release. The owner confirmed the name at Gate 1.
@@ -206,4 +206,4 @@ A fresh agent ran the challenge pass against this record, the product specificat
 - The Action's documentation covers a scheduled run, for remote servers that change without a commit.
 - A feature that breaks a guarantee is ruled out, and competing with Ramparts on coverage is recorded as an alternative not chosen.
 
-**Left to the owner at Gate 1:** whether the pin file stores definitions or hashes only; whether a scan in which some rule was not evaluated should exit as incomplete; and, from the second round, whether to take the two sets of checks, the 10% working target and the two checks added to R007.
+**Decided at Gate 1.** The owner approved the direction as written on 2026-12-11, with the words "Approve Gate 1". That settles the choices this record had left open: the pin file stores whole definitions; a scan in which some rule was not evaluated reports it and exits by its findings; checks are in two sets with a working target of under 10%, which the owner confirms once the rules exist; and R007 gains its two launch checks.
