@@ -4,6 +4,11 @@
       "text": "Approve Gate 1",
       "by": "edward-sf",
       "at": "2026-12-11T23:49:24Z"
+    },
+    "2": {
+      "text": "Approve Gate 2",
+      "by": "edward-sf",
+      "at": "2026-12-11T23:59:29Z"
     }
   },
   "confirmations": {}
