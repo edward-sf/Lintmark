@@ -154,7 +154,8 @@ The decision buys a tool that installs as one file and can show by test that it 
 - **`cargo audit` as a required check can block an unrelated pull request** when a dependency gets an advisory. Mitigation: none beyond fixing or documenting the advisory; both the cost and the protection are the point.
 - **Lintmark has no sandbox.** A live scan runs the server's command. Mitigation: static mode is the default, live mode must be asked for, and the documentation tells users to run live scans of untrusted servers in a container. Revisit if a portable sandbox becomes practical.
 - **A live scan given only a command line has no file,** so its findings appear in the terminal and JSON and not in GitHub code scanning. Mitigation: server authors commit the config that launches their server.
-- **Not checked.** crates.io was not opened, so whether the name `lintmark` is still free is unknown. How GitHub Pages' Jekyll treats template delimiters inside code blocks, and how GitHub closes alerts missing from a new upload, are recalled, not read in this session; both are tested when the documentation site and the Action are built.
+- **Crate name.** The owner ran `cargo search lintmark --limit 5` on 2026-12-11 and it printed no crate, so the name `lintmark` was free that day. crates.io holds a name only once a version is published, so it can still be taken before the first release.
+- **Not checked.** How GitHub Pages' Jekyll treats template delimiters inside code blocks, and how GitHub closes alerts missing from a new upload, are recalled, not read in this session; both are tested when the documentation site and the Action are built.
 
 ## Review Notes
 
