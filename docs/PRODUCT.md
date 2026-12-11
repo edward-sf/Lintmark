@@ -87,7 +87,7 @@ A false positive is counted from the reviewer's side: any finding a reviewer wou
 - **A measured false-positive rate.** A corpus of tool definitions from popular public servers is kept in the repository, with every finding on it labelled right or wrong by a person. Each change to a rule shows the findings it adds and removes on that corpus, and each rule's page publishes the rate for each of its checks and the size of the corpus behind it. The working target is under 10% for every check in the default set, which the owner confirms once the rules exist.
 - **A published scan** of those servers. Issues are reported privately to maintainers first; a server with an unpatched problem is held out of the public corpus, and the write-up does not name it.
 
-`v0.1.0` is the first release with all of the above working; `v1.0.0` is the release where it is declared stable. Both must hold the brief's four tests: every flaw in the fixture corpus is caught by one of the two sets, the clean fixtures produce no high-severity finding, SARIF findings appear in the GitHub Security tab of a demo repository, and a static scan of a typical server finishes in under two seconds.
+The releases from `v0.1.0` onwards build this scope one working slice at a time, in the order `docs/ROADMAP.md` gives; `v1.0.0` is the release where all of it is declared stable. It must hold the brief's four tests: every flaw in the fixture corpus is caught by one of the two sets, the clean fixtures produce no high-severity finding, SARIF findings appear in the GitHub Security tab of a demo repository, and a static scan of a typical server finishes in under two seconds.
 
 ### What comes later
 

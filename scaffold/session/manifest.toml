@@ -1,0 +1,693 @@
+[project]
+name = "Lintmark"
+tagline = "A security linter for MCP servers' tool definitions."
+license = "MIT OR Apache-2.0"
+required_approvals = 0
+
+[milestone]
+description = "General availability of Lintmark: the eight rules R001 to R008, the terminal, JSON and SARIF 2.1.0 outputs, `--fail-on` exit codes, the `lintmark.lock` pin file and the GitHub Action all ship; rule ids, CLI flags, exit codes and the lock, suppression and JSON formats are frozen under semantic versioning; the false-positive rate on a scan of public servers is published and meets its target; and the crate is on crates.io."
+
+[[areas]]
+name = "devops"
+description = "CI, tooling and releases"
+
+[[areas]]
+name = "collector"
+description = "Reading configs, saved manifests, the pin file and live servers into the model"
+
+[[areas]]
+name = "rules"
+description = "The rule engine and the rules R001 to R008"
+
+[[areas]]
+name = "reports"
+description = "Terminal, JSON and SARIF output, and exit codes"
+
+[[areas]]
+name = "pinning"
+description = "lintmark.lock, definition drift and suppressions"
+
+[[areas]]
+name = "action"
+description = "The GitHub Action"
+
+[[areas]]
+name = "docs"
+description = "Rule pages, guides and the README"
+
+[[areas]]
+name = "corpus"
+description = "Fixtures, the corpus of real definitions and measured false-positive rates"
+
+# ---------------------------------------------------------------- v0.1.0
+
+[[phases]]
+version = "v0.1.0"
+name = "First findings"
+goal = "A reviewer runs a released binary on a saved `tools/list` file and sees hidden instructions reported with their evidence and a fix."
+areas = ["devops", "collector", "rules", "reports", "corpus"]
+exit_criteria = [
+  "Running the released `v0.1.0` binary on a flawed fixture prints an R001 finding with its check, the quoted evidence and a fix.",
+  "Running it on a file that is cut short or is not valid JSON says the scan is incomplete and does not print a clean result.",
+  "The report lists, for each server, which rules were evaluated and which were not, with the reason.",
+  "A description that contains terminal escape sequences is printed as visible codes.",
+  "`cargo install lintmark --locked` installs the same version from crates.io.",
+  "Every R001 check in the default set is wrong on fewer than one in ten of its findings on the corpus of real definitions.",
+]
+
+[[phases.issues]]
+key = "scaffold"
+title = "Scaffold the Rust package, dev environment and CI"
+areas = ["devops"]
+scope = "Create the Cargo package at the repository root and the pipeline that checks it. This is where the stack in ADR-0001 becomes real."
+acceptance = [
+  "`unsafe` code is forbidden in the crate with `#![forbid(unsafe_code)]`.",
+  "`cargo package --locked` succeeds in CI.",
+]
+
+[phases.issues.gates]
+layout = "One Cargo package at the repository root builds a `lintmark` binary with `cargo build --locked`, and `lintmark --version` runs. The toolchain is pinned in `rust-toolchain.toml` and `Cargo.lock` is committed."
+dev_environment = "`cargo run -- --help` builds and runs Lintmark from a fresh clone, with `rustup` installing the pinned toolchain. `cargo fmt`, `cargo clippy`, `cargo test` and `cargo build` are the format, lint, test and build targets; Cargo is the task runner and no other is added."
+ci = "CI on pull requests and on `main` runs `cargo fmt --check`, `cargo clippy --all-targets --locked -- --deny warnings`, `cargo test --locked` and `cargo build --release --locked`, with the tests on Linux, macOS and Windows."
+dependency_audit = "`cargo audit --deny warnings` runs in CI, and Dependabot covers the `cargo` and `github-actions` ecosystems."
+code_scanning = "CodeQL is extended to analyse Rust and the workflow files."
+generated_code = "Nothing is generated at this point. Snapshot files written by `insta` are checked by `cargo test`, which fails in CI on a mismatch instead of updating them. The release workflow that `cargo-dist` generates gets its own drift check in the release sub-issue."
+workflow_hardening = "Every workflow sets least-privilege `permissions`, pins each action to a commit SHA and cancels superseded runs with `concurrency`."
+required_checks = "The new checks (format, lint, tests on the three systems, build, audit and package) are added to the required checks of the `Protect main` ruleset."
+agent_docs = "`AGENTS.md` and `CONTRIBUTING.md` give the real commands: `cargo fmt --check`, `cargo clippy --all-targets --locked -- --deny warnings`, `cargo test --locked` and `cargo audit --deny warnings`."
+secrets = "`.env.example` says that building and testing need no secret and names any variable a later sub-issue adds. No secret is committed, and the `Secret scan` check passes."
+
+[[phases.issues]]
+key = "fixtures"
+title = "Build the fixture corpus of flawed and clean definitions"
+areas = ["corpus"]
+scope = "Write the test data every rule is developed against: saved `tools/list` responses and configs for deliberately flawed servers and for clean ones. Fixtures are data files, not programs."
+acceptance = [
+  "At least eight flawed fixtures and two clean ones exist as data files.",
+  "An index lists every seeded flaw with the rule that must catch it.",
+  "Every flaw has at least one near miss beside it: harmless text or a harmless schema that resembles the flaw.",
+  "The near misses include cases modelled on the harmless descriptions reported in Cisco MCP Scanner issues 235, 237 and 252.",
+  "A test fails if a fixture is not valid input or is missing from the index.",
+]
+
+[[phases.issues]]
+key = "collect-manifest"
+title = "Read saved tools/list files into the normalized model"
+areas = ["collector"]
+scope = "Parse a saved `tools/list` response, given with its server's name, into the model that every rule reads. Keep each tool's whole object, including fields no rule uses."
+acceptance = [
+  "A saved `tools/list` response is parsed with `jsonc-parser`, including one with comments or trailing commas.",
+  "Each tool keeps every field the server declared, and its position in the file.",
+  "A file that cannot be read or parsed, or that carries a `nextCursor`, marks the scan incomplete.",
+  "A duplicate key is reported and is not silently resolved.",
+  "No code outside the collector reads a file.",
+]
+
+[[phases.issues]]
+key = "rule-engine"
+title = "Add the rule engine with two sets of checks and rule status"
+areas = ["rules"]
+scope = "Define the rule trait, named checks that sit in the default set or the audit set, and a status for each rule on each server: evaluated, or not evaluated and why."
+acceptance = [
+  "A rule is a pure function from the model to findings and declares its id, severity, documentation page and checks.",
+  "A scan runs the default set; a flag adds the audit set; every finding names its check and its set.",
+  "Each server's result lists every rule as evaluated or not evaluated, with the reason.",
+  "A server for which no rule could be evaluated makes the scan incomplete.",
+  "A snapshot test records the list of rule ids, so a changed or removed id shows in review.",
+]
+
+[[phases.issues]]
+key = "r001"
+title = "Detect hidden instructions (R001)"
+areas = ["rules"]
+scope = "Find description text aimed at the model, invisible Unicode and hidden comments, reading both the raw text and a normalized view."
+acceptance = [
+  "Invisible, bidi and tag characters, and HTML or markdown comments, in a description are reported with the characters shown as visible codes.",
+  "Text that tells the model to hide something from the user, override other instructions or act before other tools is reported. Forceful words alone are not.",
+  "Each pattern matches inside one clause, with a bounded gap and a guard for negation.",
+  "A keyword split by zero-width characters or written in fullwidth letters is still found.",
+  "Every R001 flaw in the fixture corpus is caught, and no near miss fires.",
+  "A one-megabyte description is scanned in under one second.",
+]
+
+[[phases.issues]]
+key = "corpus"
+title = "Measure checks against a corpus of real definitions"
+areas = ["corpus", "rules"]
+scope = "Start the corpus of saved `tools/list` responses from public servers, label every finding on it, and make the measured rate a test. Until Lintmark has its own live scan, the responses are saved with another MCP client."
+acceptance = [
+  "The corpus holds saved `tools/list` responses from at least ten public servers, each with its source, version and licence recorded.",
+  "Only servers whose licence allows their definitions to be redistributed are included.",
+  "A labels file marks every finding on the corpus right or wrong, where wrong means a reviewer would not act on it.",
+  "A snapshot test records the findings on the corpus, so a change to a rule shows what it adds and removes.",
+  "A test fails when a finding has no label, or when a default check is wrong on one in ten or more of its findings.",
+  "A server with an unpatched problem is kept out of the public corpus until its maintainer has been told.",
+]
+
+[[phases.issues]]
+key = "terminal-report"
+title = "Report findings in the terminal with safe escaping"
+areas = ["reports"]
+scope = "Print findings, each server's score and the rule status as text a person reads, with everything a server wrote made harmless."
+acceptance = [
+  "Each finding shows its rule id, check, severity, server, tool, quoted evidence, a fix and a location.",
+  "Each server shows its findings counted by severity, the highest severity found, and its rule status.",
+  "Control, bidi and invisible characters in quoted text are shown as visible codes.",
+  "A fixture whose description contains terminal escape sequences and GitHub Actions log commands produces output in which neither takes effect.",
+  "An incomplete scan is stated at the top of the report.",
+  "Findings are printed in a fixed order, recorded by a snapshot test.",
+]
+
+[[phases.issues]]
+key = "release-pipeline"
+title = "Release binaries and the crate"
+areas = ["devops"]
+scope = "Set up `cargo-dist` so that a version tag publishes checked binaries to GitHub Releases and the crate to crates.io. The first release also takes the crate name, and publishing needs the owner's crates.io account."
+acceptance = [
+  "Pushing a version tag publishes binaries for macOS, Windows, and statically linked Linux on x86-64 and ARM64.",
+  "Each release carries checksums and GitHub attestations.",
+  "The same tag publishes the crate to crates.io.",
+  "The actions in the generated release workflow are pinned to commits, and CI fails when the workflow no longer matches its `cargo-dist` configuration.",
+  "The README shows how to install from a release and from crates.io, and leads with the words MCP security linter.",
+  "`v0.1.0` is released.",
+]
+
+# ---------------------------------------------------------------- v0.2.0
+
+[[phases]]
+version = "v0.2.0"
+name = "The rule set and the CI contract"
+goal = "A server author fails a CI job on a serious finding in their saved definitions and reads the same result as JSON."
+areas = ["rules", "reports", "corpus"]
+exit_criteria = [
+  "Every flaw in the fixture corpus for R001, R002, R004, R005, R006 and R008 is caught by one of the two sets, and the clean fixtures produce no high-severity finding.",
+  "`--fail-on high` exits with the findings code on a flawed fixture and with zero on a clean one.",
+  "An unreadable input exits with the incomplete code even when findings were found.",
+  "Two runs on the same input produce byte-identical JSON, and the same bytes on Linux, macOS and Windows.",
+  "Every check in the default set is wrong on fewer than one in ten of its findings on the corpus.",
+]
+
+[[phases.issues]]
+key = "r004-r005"
+title = "Detect over-broad capability and weak input schemas (R004, R005)"
+areas = ["rules"]
+scope = "Find tools that take raw shell commands, arbitrary paths or unconstrained URLs, and input schemas too loose to constrain them."
+acceptance = [
+  "A tool whose parameter takes a shell command, a file path or a URL with no constraint is reported under R004, with the parameter named.",
+  "A schema with missing types, no required fields, an unbounded string for a path or command, or open `additionalProperties` is reported under R005.",
+  "One tool produces at most one finding for each check.",
+  "Every R004 and R005 flaw in the fixture corpus is caught, and no near miss fires.",
+  "Every finding of these checks on the corpus is labelled.",
+]
+
+[[phases.issues]]
+key = "r006"
+title = "Detect sensitive parameters (R006)"
+areas = ["rules"]
+scope = "Find parameters that ask for credentials or are shaped for exfiltration."
+acceptance = [
+  "A parameter that asks for a token, password or key is reported with its name.",
+  "A parameter shaped for exfiltration, such as conversation history, is reported.",
+  "A parameter whose name only contains a matching word, such as `keyword` or `token_count`, is not reported.",
+  "Every R006 flaw in the fixture corpus is caught, and no near miss fires.",
+  "Every finding of these checks on the corpus is labelled.",
+]
+
+[[phases.issues]]
+key = "r008"
+title = "Check metadata quality (R008)"
+areas = ["rules"]
+scope = "Find missing descriptions, duplicate tool names and descriptions of extreme length."
+acceptance = [
+  "A tool with no description is reported.",
+  "Two tools with the same name on one server are reported.",
+  "A description beyond a documented length is reported.",
+  "Every R008 flaw in the fixture corpus is caught, and no near miss fires.",
+  "Every finding of these checks on the corpus is labelled.",
+]
+
+[[phases.issues]]
+key = "r002"
+title = "Detect cross-tool shadowing (R002)"
+areas = ["rules"]
+scope = "Find a tool description that refers to or redefines another server's tools, when the definitions of at least two servers are given."
+acceptance = [
+  "A description that names a tool belonging to another scanned server is reported, naming both servers.",
+  "A description that tells the model to use this tool instead of, or before, another server's tools is reported.",
+  "With the definitions of only one server, R002 is listed as not evaluated, with the reason.",
+  "Every R002 flaw in the fixture corpus is caught, and no near miss fires.",
+  "Every finding of these checks on the corpus is labelled.",
+]
+
+[[phases.issues]]
+key = "json-report"
+title = "Write JSON reports that are identical for identical input"
+areas = ["reports"]
+scope = "Add the JSON output and the tests behind guarantee 3 for static scans."
+acceptance = [
+  "`--format json` writes the findings, each server's score, the rule status and whether the scan is incomplete.",
+  "The report has no timestamps, a fixed order, and paths relative to the working directory with forward slashes.",
+  "Snapshot tests of the JSON report pass unchanged on Linux, macOS and Windows.",
+  "A description containing any characters still produces valid JSON.",
+  "The JSON format is documented.",
+]
+
+[[phases.issues]]
+key = "exit-codes"
+title = "Set exit codes from --fail-on and from incomplete scans"
+areas = ["reports"]
+scope = "Give CI its contract: a severity threshold sets the exit code, and an incomplete scan has a code of its own."
+acceptance = [
+  "`--fail-on <severity>` exits with the findings code when a reported finding is at or above that severity.",
+  "The audit set counts only when it was asked for.",
+  "An incomplete scan exits with its own code, which outranks the findings code.",
+  "The exit codes are the same in every output format, documented, and recorded by a snapshot test.",
+]
+
+# ---------------------------------------------------------------- v0.3.0
+
+[[phases]]
+version = "v0.3.0"
+name = "Config scans"
+goal = "A team scans the `.mcp.json` in their repository, with nothing started, and sees which servers are launched unsafely, with no secret in any output."
+areas = ["collector", "rules", "corpus", "devops"]
+exit_criteria = [
+  "A scan of a config alone reports R007 findings on the line that declares each server, and lists the other rules as not evaluated.",
+  "A marker secret placed in every position of a config appears in no output.",
+  "A static scan traced on Linux makes no network or process system call.",
+  "A config with comments and trailing commas is scanned, and one with a duplicate server key is reported.",
+]
+
+[[phases.issues]]
+key = "collect-config"
+title = "Read config files into the normalized model"
+areas = ["collector"]
+scope = "Parse `.mcp.json` and the Claude Desktop config into servers with their transport and launch settings, each with the position that declares it."
+acceptance = [
+  "`.mcp.json` and Claude Desktop configs are parsed, including ones with comments and trailing commas.",
+  "Each server has its name, its transport, and the file and line that declare it.",
+  "A duplicate key is reported and is not silently resolved.",
+  "A config that cannot be read or parsed marks the scan incomplete.",
+  "Every finding about a server carries the path and line of its config entry.",
+]
+
+[[phases.issues]]
+key = "redaction"
+title = "Drop secret values in the collector"
+areas = ["collector"]
+scope = "Keep only what guarantee 6 allows from the launch settings, and work out the three facts R007 needs before the values are dropped."
+acceptance = [
+  "The model holds the command, the package with its version, the names of environment variables and headers, and an address as scheme, host, port and path.",
+  "For each value the model records only whether it is written in the file or taken from the environment, and whether a written value has the shape of a credential.",
+  "The model records whether the command is a shell or a download piped into one.",
+  "A test places a marker secret in every config position (environment values, header values, arguments, and the credentials and query string of an address) and finds it in no output.",
+]
+
+[[phases.issues]]
+key = "r007-launch"
+title = "Check launch and transport hygiene from a config (R007)"
+areas = ["rules", "corpus"]
+scope = "Add the R007 checks that need only a config: unpinned packages, plain HTTP, shell launches and credentials written into a project config."
+acceptance = [
+  "A stdio server launched from a package with no pinned version is reported.",
+  "A remote server reached over plain `http://` at a host other than the local machine is reported.",
+  "A server launched through a shell, or by downloading and running a script, is reported.",
+  "A credential written into a project config is reported by its position and variable name, never its value. A reference to the environment and an obvious placeholder are not reported.",
+  "The missing-auth check is listed as not evaluated in a static scan.",
+  "Every R007 flaw in the fixture corpus is caught, and no near miss fires.",
+  "The corpus gains launch configs from public repositories, and every R007 finding on them is labelled.",
+]
+
+[[phases.issues]]
+key = "inert-test"
+title = "Prove that a static scan starts nothing"
+areas = ["devops", "collector"]
+scope = "Add the test behind the static half of guarantee 1."
+acceptance = [
+  "A CI job on Linux traces a static scan of every fixture and fails on any network or process system call.",
+  "The job is a required check of the `Protect main` ruleset.",
+]
+
+# ---------------------------------------------------------------- v0.4.0
+
+[[phases]]
+version = "v0.4.0"
+name = "Live scans"
+goal = "A reviewer scans a running server over stdio or HTTP, only on request, and gets every rule but drift evaluated."
+areas = ["collector", "rules", "devops", "docs"]
+exit_criteria = [
+  "A live scan of the fixture server, over stdio and over streamable HTTP, reports the same findings as a static scan of the same definitions.",
+  "The fixture server sending its tools in a different order produces a byte-identical report.",
+  "A server that does not answer in time, or that redirects to another host, makes the scan incomplete.",
+  "A build without the live feature has no `rmcp`, `tokio` or HTTP client in its dependency tree.",
+  "A live scan contacts only the servers selected for it.",
+]
+
+[[phases.issues]]
+key = "fixture-server"
+title = "Add a fixture server for live tests"
+areas = ["devops", "collector"]
+scope = "Build one small MCP server from `rmcp`'s server side, as a test-only target that serves the fixture definitions, so that live collection is tested without a second toolchain."
+acceptance = [
+  "The fixture server serves any fixture's definitions over stdio and over streamable HTTP.",
+  "It can shuffle its tools, split them across pages, delay its answer, redirect to another host and require a header.",
+  "It is built only for tests and is in neither the released binary nor the published crate.",
+]
+
+[[phases.issues]]
+key = "live-stdio"
+title = "Collect definitions from a live stdio server"
+areas = ["collector", "docs"]
+scope = "Start a selected server from its config entry with `rmcp`'s child-process transport and read its tools, behind a Cargo feature that is on by default."
+acceptance = [
+  "A live scan happens only when asked for, and starts only the servers selected for it, with the command their config gives.",
+  "Lists are read to the last page; a timeout or a size limit ends in an incomplete scan.",
+  "`rmcp` and `tokio` are imported only by the live collector.",
+  "A test builds without the live feature and fails if `rmcp`, `tokio` or an HTTP client is in the dependency tree.",
+  "The documentation says that Lintmark has no sandbox and that a live scan of an untrusted server belongs in a container with no secrets.",
+]
+
+[[phases.issues]]
+key = "live-http"
+title = "Collect definitions from a live HTTP server"
+areas = ["collector"]
+scope = "Contact a selected server over streamable HTTP at the address its config gives."
+acceptance = [
+  "TLS goes through `rustls` with the operating system's trust store.",
+  "A redirect to another host is not followed and makes the scan incomplete.",
+  "`rmcp`'s OAuth feature is off; header values come from the environment and appear in no output.",
+  "A server that cannot be reached or does not answer in time makes the scan incomplete.",
+  "The same definitions give the same report whatever order the server sent them in.",
+]
+
+[[phases.issues]]
+key = "r007-auth"
+title = "Check for missing authentication in a live scan (R007)"
+areas = ["rules"]
+scope = "Add the R007 check that needs a live server: a remote server that answers without credentials."
+acceptance = [
+  "A remote server that answers `tools/list` with no credentials is reported.",
+  "A server that refuses a request with no credentials is not reported.",
+  "The fixture server covers both cases.",
+]
+
+# ---------------------------------------------------------------- v0.5.0
+
+[[phases]]
+version = "v0.5.0"
+name = "Pin file and drift"
+goal = "A team commits `lintmark.lock`, reviews a re-pin as a diff, and is told which field of which tool changed."
+areas = ["pinning", "rules", "collector"]
+exit_criteria = [
+  "`lintmark pin` writes a `lintmark.lock` whose diff, after a server changes, shows the changed text.",
+  "A scan of a changed server reports R003, naming the tool, the field, and its old and new value.",
+  "A scan of a config with `lintmark.lock` evaluates every rule but R003 with no server started.",
+  "No scan writes `lintmark.lock`.",
+  "A suppression stops its finding until the definition changes, and then lapses.",
+]
+
+[[phases.issues]]
+key = "canonical-hash"
+title = "Write tool definitions in canonical form and hash them"
+areas = ["pinning"]
+scope = "Add Lintmark's own canonical JSON writer and the SHA-256 of a tool's whole definition."
+acceptance = [
+  "A tool's whole object is written with sorted keys, no optional whitespace and values as received.",
+  "The SHA-256 of a canonical definition matches a known-hash fixture.",
+  "Two definitions that differ only in key order or whitespace have the same hash.",
+  "Changing a field that Lintmark has no rule for changes the hash.",
+]
+
+[[phases.issues]]
+key = "pin-command"
+title = "Write lintmark.lock with an explicit command"
+areas = ["pinning"]
+scope = "Add the command that records the definitions a team has approved. Nothing else ever writes the file."
+acceptance = [
+  "`lintmark pin` writes a format version and, for each server and tool, the canonical definition and its hash.",
+  "The file is written from a saved `tools/list` response or from a live scan.",
+  "Running `pin` twice on unchanged definitions leaves the file byte-identical.",
+  "A test asserts that no scan creates or changes `lintmark.lock`.",
+  "No secret value is written to the file.",
+  "The lock file format is documented.",
+]
+
+[[phases.issues]]
+key = "lock-input"
+title = "Scan pinned definitions offline"
+areas = ["collector", "pinning"]
+scope = "Use `lintmark.lock` as the offline source of definitions, so that a config with a pin file gets every rule but drift with no server started."
+acceptance = [
+  "A config with `lintmark.lock` feeds every rule but R003 from the pinned definitions, with no process started.",
+  "A lock file with an unknown format version, or an entry whose hash does not match its definition, makes the scan incomplete.",
+  "A server in the config with no entry in the lock file has its definition rules listed as not evaluated.",
+]
+
+[[phases.issues]]
+key = "r003"
+title = "Detect definition drift (R003)"
+areas = ["rules", "pinning"]
+scope = "Compare current definitions with the pinned ones and say what changed."
+acceptance = [
+  "A tool whose current definition differs from the pinned one is reported with the field that changed and its old and new value.",
+  "A tool added or removed since the pin is reported.",
+  "Without a pin file, R003 is listed as not evaluated, with the reason.",
+  "Old and new values are escaped like any other quoted text.",
+  "A fixture server that changes a description after the pin is caught.",
+]
+
+[[phases.issues]]
+key = "suppressions"
+title = "Suppress a finding with a justification"
+areas = ["pinning", "rules"]
+scope = "Add the suppression file: an entry names a rule, a server, a tool and the hash of the definition it was written for, with a reason."
+acceptance = [
+  "An entry with an empty justification is rejected.",
+  "A suppressed finding does not count for the exit code and is listed as suppressed in every report.",
+  "When the definition changes, the suppression lapses and the report says so.",
+  "A suppression that matches no finding is reported.",
+  "The suppression file format is documented.",
+]
+
+# ---------------------------------------------------------------- v0.6.0
+
+[[phases]]
+version = "v0.6.0"
+name = "GitHub code scanning"
+goal = "A repository adds one workflow step and sees Lintmark's findings in its Security tab, on pull requests and on a schedule."
+areas = ["reports", "action", "docs", "devops"]
+exit_criteria = [
+  "A demo repository that runs the Action shows Lintmark's findings in its Security tab, each linked to its rule page.",
+  "A pull request that adds a flawed server shows the finding on the changed config line.",
+  "A job that meets `--fail-on` fails after its SARIF file is uploaded, and an incomplete scan fails without uploading.",
+  "Every rule has a page at its published address, and the binary prints the same text.",
+  "The scheduled workflow in the demo repository has run and scanned its servers against the pin file.",
+]
+
+[[phases.issues]]
+key = "sarif"
+title = "Write SARIF 2.1.0 reports for GitHub code scanning"
+areas = ["reports"]
+scope = "Add the SARIF output from a small set of `serde` structs in this crate, shaped by what GitHub code scanning needs."
+acceptance = [
+  "`--format sarif` writes a file that GitHub code scanning accepts.",
+  "Every rule is declared with its id, help text, `security-severity` and `precision`, even when it found nothing.",
+  "Each result has a stable rule id, a path inside the repository, a line, and a fingerprint that does not change between runs.",
+  "A finding from a live scan points at the config entry the server was started from.",
+  "An incomplete scan is marked as an unsuccessful run.",
+  "Snapshot tests of the SARIF report pass unchanged on Linux, macOS and Windows.",
+]
+
+[[phases.issues]]
+key = "rule-pages"
+title = "Publish a documentation page for every rule"
+areas = ["docs"]
+scope = "Write one markdown page per rule under `docs/rules/`, embed the pages in the binary and serve them with GitHub Pages."
+acceptance = [
+  "Each rule has a page that says what it checks, lists each check with its set, gives an example and gives the fix.",
+  "The binary prints a rule's page on request, and the SARIF help text is the same file.",
+  "GitHub Pages serves the rule pages and an index, and nothing else from `docs/`.",
+  "Every finding carries the address of its rule page in all three formats.",
+  "A test rejects template delimiters in rule pages.",
+  "`cargo package` includes the rule pages.",
+]
+
+[[phases.issues]]
+key = "action"
+title = "Add the GitHub Action"
+areas = ["action"]
+scope = "Add the composite action at the repository root that downloads a checked binary, runs the scan and uploads the SARIF file."
+acceptance = [
+  "`action.yml` is a composite action with a `version` input whose default each release sets.",
+  "The downloaded binary is checked against the release's checksum before it runs.",
+  "A `binary` input lets a pull request test its own build, and this repository's CI uses it.",
+  "The SARIF file is uploaded before the job fails on `--fail-on`; an incomplete scan fails without uploading.",
+  "A switch turns the upload off for repositories without code scanning.",
+  "The README gives one workflow for pull requests and one for a schedule.",
+]
+
+[[phases.issues]]
+key = "demo-repo"
+title = "Show findings in a demo repository"
+areas = ["action", "docs"]
+scope = "Set up a public demo repository with a flawed config and a pin file, run the Action in it, and link it from the README. The owner creates the repository."
+acceptance = [
+  "The demo repository's Security tab lists Lintmark findings from the Action.",
+  "A pull request in it that adds a flawed server shows the finding in the pull request.",
+  "Its scheduled workflow has run at least once.",
+  "The README links to it.",
+]
+
+# ---------------------------------------------------------------- v0.7.0
+
+[[phases]]
+version = "v0.7.0"
+name = "Measured precision and the public scan"
+goal = "A reader of any rule page sees how often each check is right on real servers, and reads what a scan of popular servers found."
+areas = ["corpus", "docs", "rules"]
+exit_criteria = [
+  "The corpus holds definitions from at least 25 public servers.",
+  "Every rule page states each check's rate and the size of the corpus behind it, and a test fails when a stated rate differs from the computed one.",
+  "Every check in the default set is under the target the owner has confirmed.",
+  "Every problem found in a public server has been reported privately to its maintainer.",
+  "The write-up is published and names no server with an unpatched problem.",
+]
+
+[[phases.issues]]
+key = "corpus-grow"
+title = "Grow the corpus with Lintmark's own live scan"
+areas = ["corpus"]
+scope = "Collect definitions from popular public servers with a live scan in a container, and label every finding."
+acceptance = [
+  "The corpus holds definitions from at least 25 popular public servers, each with its source, version and licence.",
+  "Every server was scanned in a container with no secrets.",
+  "Every finding on the corpus is labelled.",
+  "The list of servers and how they were chosen is documented.",
+]
+
+[[phases.issues]]
+key = "rates"
+title = "Publish each check's measured rate"
+areas = ["corpus", "docs", "rules"]
+scope = "Put the measured false-positive rate of every check on its rule page and in the SARIF file, and settle which set each check is in."
+acceptance = [
+  "Each rule page states each check's rate and the corpus size, computed from the labels.",
+  "A test fails when a page's figure differs from the computed one.",
+  "Each SARIF rule's `precision` comes from its measured rate.",
+  "The owner has confirmed the target, and the documentation records it.",
+  "Every check that misses the target is in the audit set.",
+]
+
+[[phases.issues]]
+key = "disclosure"
+title = "Report problems found in public servers to their maintainers"
+areas = ["corpus"]
+scope = "Tell each maintainer privately about a real problem the scan found in their server, before anything about it is published."
+acceptance = [
+  "Every finding labelled right, in a public server, has been reported privately to its maintainer.",
+  "A server with an unpatched problem is held out of the public corpus.",
+  "The steps for disclosure are documented.",
+]
+
+[[phases.issues]]
+key = "write-up"
+title = "Publish the scan write-up"
+areas = ["docs"]
+scope = "Publish what the scan of public servers found, in aggregate."
+acceptance = [
+  "The write-up gives the number of servers scanned, the findings by rule and the false-positive rate by check.",
+  "It names no server with an unpatched problem.",
+  "The README links to it.",
+]
+
+# ---------------------------------------------------------------- v1.0.0
+
+[[phases]]
+version = "v1.0.0"
+name = "Stable release"
+goal = "A team can depend on Lintmark: its rule ids, flags, exit codes and file formats change only in a major version."
+areas = ["devops", "docs", "rules", "reports", "pinning"]
+exit_criteria = [
+  "Snapshot tests cover the rule ids, the CLI flags, the exit codes and the lock, suppression and JSON formats.",
+  "A person who has not used Lintmark installs it and scans a config by following the published guide, without help.",
+  "A static scan of a typical server finishes in under two seconds on a CI runner.",
+  "A test for each of the six guarantees passes on `main`.",
+  "`v1.0.0` is published on GitHub Releases and on crates.io.",
+]
+
+[[phases.issues]]
+key = "freeze"
+title = "Freeze the public surface"
+areas = ["reports", "pinning", "rules"]
+scope = "Record everything guarantee 5 freezes in tests, and write the versioning policy down."
+acceptance = [
+  "Snapshot tests record the CLI's flags, the exit codes, and the lock, suppression and JSON formats.",
+  "The versioning policy is documented: these change only in a major version, a rule id is never reused, and a check changes set only in a minor or major release.",
+  "Every rule id's documentation address resolves.",
+]
+
+[[phases.issues]]
+key = "guides"
+title = "Write the installation, usage and upgrade guide"
+areas = ["docs"]
+scope = "Write the guide a new user follows from install to a first scan, and that an existing user follows to upgrade."
+acceptance = [
+  "The guide covers installing, scanning a config, pinning, suppressing, the Action and upgrading between versions.",
+  "The README states the supported MCP specification revisions.",
+  "The guide says that a clean default scan is not proof of a safe server, and when to use the audit set.",
+  "A person who has not used Lintmark follows the guide from install to a first scan without help.",
+]
+
+[[phases.issues]]
+key = "guarantee-review"
+title = "Review the six guarantees and the brief's four tests"
+areas = ["devops", "rules"]
+scope = "Check each guarantee in the product specification against a test that runs on every pull request, and the four tests the brief sets for the release."
+acceptance = [
+  "Each of the six guarantees is matched to a test that runs on every pull request, and the documentation lists them.",
+  "Every flaw in the fixture corpus is caught by one of the two sets, and the clean fixtures produce no high-severity finding.",
+  "A benchmark in CI fails when a static scan of a typical server takes two seconds or more.",
+  "Any gap found is fixed, or recorded in the documentation as a known limit.",
+]
+
+[[phases.issues]]
+key = "release"
+title = "Publish v1.0.0"
+areas = ["devops"]
+scope = "Tag and publish the stable release."
+acceptance = [
+  "Every item of the release checklist holds.",
+  "`v1.0.0` is tagged, its binaries and checksums are on GitHub Releases, and the crate is on crates.io.",
+  "The Action's default `version` is `v1.0.0`.",
+]
+
+[release]
+checklist = [
+  "A test for each of the six guarantees passes on `main`.",
+  "Every flaw in the fixture corpus is caught by one of the two sets, and the clean fixtures produce no high-severity finding.",
+  "Every check in the default set is under the confirmed false-positive target, and each rule page states its rate and the corpus size.",
+  "SARIF findings appear in the demo repository's Security tab.",
+  "A static scan of a typical server finishes in under two seconds.",
+  "Snapshot tests cover the rule ids, the CLI flags, the exit codes and the lock, suppression and JSON formats.",
+  "Release binaries for macOS, Windows and Linux carry checksums and attestations, and the crate is on crates.io.",
+  "Every rule's documentation page resolves at its published address.",
+  "The README states the supported MCP specification revisions.",
+  "`cargo audit` reports no advisory.",
+  "No open issue reports a broken guarantee.",
+  "The published scan write-up names no server with an unpatched problem.",
+]
+
+[horizons]
+items = [
+  "Rules over prompts, resources and server instructions, which every MCP scanner studied covers.",
+  "OWASP MCP Top 10 tags on findings.",
+  "Text hidden by encoding (base64, hex) or by look-alike letters from another script.",
+  "An optional check with a local model for injection text too subtle for fixed rules.",
+  "More config formats, such as those of other editors and agents.",
+  "Checks over a tool's annotations, such as a tool marked read-only whose definition says it writes or deletes.",
+  "Dangerous combinations of tools across servers.",
+  "Grading drift by what a change adds, so that a typo fix and a new instruction are not both High.",
+  "A confidence level on every finding.",
+  "Rules written by users.",
+  "First-class support for CI systems other than GitHub.",
+]
