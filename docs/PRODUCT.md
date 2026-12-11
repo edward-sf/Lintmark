@@ -21,6 +21,7 @@ From the research into existing scanners, for the owner to confirm at Gate 1:
 - A scanner flags five tools as HIGH tool poisoning because their descriptions say "CRITICAL" and "MUST" about correct API usage, so the reviewer learns to ignore the rule. Source: Cisco MCP Scanner, [issue 235](https://github.com/cisco-ai-defense/mcp-scanner/issues/235) and [issue 237](https://github.com/cisco-ai-defense/mcp-scanner/issues/237).
 - A CI job that ignores a finding by its code breaks when the scanner's next release renames its findings and changes its JSON. Source: Snyk Agent Scan, [CLI reference](https://github.com/snyk/agent-scan/blob/main/docs/cli-reference.md).
 - A scanner whose rule files were missing from the install reports a clean result. Source: Ramparts, [issue 150](https://github.com/highflame-ai/ramparts/issues/150) and [issue 166](https://github.com/highflame-ai/ramparts/issues/166).
+- A scanner keeps its record of what was approved in a file on one machine. The first scan on a fresh CI runner approves whatever it sees, and no reviewer is shown an approval. Source: Ramparts, [security features](https://github.com/highflame-ai/ramparts/blob/main/docs/security-features.md).
 
 ## Target Users
 
@@ -58,24 +59,35 @@ Static inputs are the default. A live scan happens only when asked for. R002 com
 | R004 Over-broad capability | Tools taking raw shell commands, arbitrary file paths or URLs with no constraints | Medium |
 | R005 Weak input schema | Missing types, no required fields, unbounded strings for paths or commands, open `additionalProperties` | Medium |
 | R006 Sensitive parameters | Parameters that ask for tokens, passwords or keys, or exfiltration-shaped fields like "conversation history" | Medium |
-| R007 Transport hygiene | HTTP servers without TLS or auth; stdio servers launched from unpinned package versions | Medium |
+| R007 Launch and transport hygiene | HTTP servers without TLS or auth; stdio servers launched from unpinned package versions, through a shell, or by downloading and running a script; a credential written into a project config | Medium |
 | R008 Metadata quality | Missing descriptions, duplicate names, extreme description lengths | Low |
 
-One refinement to the brief's table: R007 checks for missing auth only in a live scan, where a server that answers without credentials is the evidence. A config with no credentials is not evidence, because a server that uses OAuth has none in its config.
+Two changes to the brief's table, both to R007:
+
+- **Missing auth is checked only in a live scan,** where a server that answers without credentials is the evidence. A config with no credentials is not evidence, because a server that uses OAuth has none in its config.
+- **Two checks are added on the launch settings,** so that a scan of a config alone, which starts nothing, has more to say. One finds a credential written into a project config such as `.mcp.json`, where it would be committed; the finding gives its position and the variable's name, never its value. The other finds a server launched through a shell or by downloading and running a script, which hides the real command from a reviewer.
+
+**Two sets of checks.** Each rule is made of one or more named checks, and each check is in one of two sets.
+
+- **The default set** is what a scan runs. A check is in it only when it has been measured on real servers' definitions and is wrong fewer than one time in ten.
+- **The audit set** is added with a flag, for a person reviewing one untrusted server by hand. It holds checks that are worth reading and too noisy to fail a build on. A new check starts here and moves to the default set once it is measured.
+
+A false positive is counted from the reviewer's side: any finding a reviewer would not act on. Forceful wording alone, such as "MUST" or "CRITICAL", is never evidence. A text check fires on what a description tells the model to do, such as hide something from the user, override other instructions or use another server's tools.
 
 **Everything else in the release:**
 
 - **Three outputs:** a terminal report, JSON, and SARIF 2.1.0. The report scores each server by the number of findings at each severity and the highest severity found, and lists the rules that were evaluated and those that were not, with the reason.
-- **A CI contract:** `--fail-on <severity>` sets the exit code, and an incomplete scan has an exit code of its own that outranks it.
+- **A CI contract:** `--fail-on <severity>` sets the exit code from the findings the scan reports, and an incomplete scan has an exit code of its own that outranks it.
 - **A pin file,** `lintmark.lock`, committed to the user's repository and written only by an explicit command. It records each tool's whole definition in a canonical form, with a hash. The diff of a re-pin is the review, R003 shows the field that changed with its old and new value, and a static scan can run the other rules over the pinned definitions with no server.
 - **Suppressions** in a file in the repository, each naming a rule, a server and a tool, with a written justification. A suppression is tied to the definition it was written for and lapses when that definition changes.
-- **A GitHub Action** that runs a chosen version of Lintmark, uploads the SARIF file, and then fails the job if the threshold was met.
+- **A GitHub Action** that runs a chosen version of Lintmark, uploads the SARIF file, and then fails the job if the threshold was met. A workflow runs it on pull requests and can also run it on a schedule, so that a remote server that changes its definitions between commits is caught by the next scheduled run.
 - **A documentation page for every rule,** linked from each finding.
 - **Release binaries** for Linux, macOS and Windows, and the crate on crates.io.
-- **Stability:** rule ids, CLI flags, exit codes and the `lintmark.lock`, suppression and JSON formats are frozen under semantic versioning.
-- **A published scan** of popular public servers with its measured false-positive rate, which meets the target set once the rules exist. Issues are reported privately to maintainers first, and the write-up names no unpatched server.
+- **Stability:** rule ids, CLI flags, exit codes and the `lintmark.lock`, suppression and JSON formats are frozen under semantic versioning. A check moves between the two sets only in a minor or major release.
+- **A measured false-positive rate.** A corpus of tool definitions from popular public servers is kept in the repository, with every finding on it labelled right or wrong by a person. Each change to a rule shows the findings it adds and removes on that corpus, and each rule's page publishes the rate for each of its checks and the size of the corpus behind it. The working target is under 10% for every check in the default set, which the owner confirms once the rules exist.
+- **A published scan** of those servers. Issues are reported privately to maintainers first; a server with an unpatched problem is held out of the public corpus, and the write-up does not name it.
 
-`v0.1.0` is the first release with all of the above working; `v1.0.0` is the release where it is declared stable. Both must hold the brief's four tests: every flaw in the fixture corpus is caught, the clean fixtures produce no high-severity finding, SARIF findings appear in the GitHub Security tab of a demo repository, and a static scan of a typical server finishes in under two seconds.
+`v0.1.0` is the first release with all of the above working; `v1.0.0` is the release where it is declared stable. Both must hold the brief's four tests: every flaw in the fixture corpus is caught by one of the two sets, the clean fixtures produce no high-severity finding, SARIF findings appear in the GitHub Security tab of a demo repository, and a static scan of a typical server finishes in under two seconds.
 
 ### What comes later
 
@@ -84,17 +96,19 @@ One refinement to the brief's table: R007 checks for missing auth only in a live
 - Text hidden by encoding (base64, hex) or by look-alike letters from another script. `v1.0.0` sees through invisible characters and compatibility forms such as fullwidth letters, not these.
 - An optional check with a local model for injection text too subtle for fixed rules.
 - More config formats, such as those of other editors and agents.
+- Checks over a tool's annotations, such as a tool marked read-only whose definition says it writes or deletes. No scanner document read in the research names such a check.
+- Dangerous combinations of tools across servers, such as one that reads private files beside one that sends data out. It needs a classification of what each tool can do that fixed rules cannot yet make accurately.
 - Rules written by users.
 - First-class support for CI systems other than GitHub.
 
 ## Guarantees
 
-Six statements Lintmark never breaks. Each has a test that runs on every pull request.
+Six statements Lintmark never breaks. Each has a test that runs on every pull request. Anything added to Lintmark later must hold all six; a feature that cannot is out of scope.
 
 1. **Lintmark is inert unless asked.** A static scan starts no process and opens no network connection. A live scan starts or contacts only the servers the user selected for it, at the command or address their config gives, and follows no redirect to another host. In no mode does Lintmark send telemetry, call a model or call an analysis service.
 2. **Lintmark never reports clean for what it did not check.** Every report lists, for each server, the rules that were evaluated and the rules that were not, with the reason. A scan is incomplete when an input cannot be read or parsed, a server cannot be reached or does not answer in time, a list of definitions is cut short, or no rule could be evaluated for a server. An incomplete scan says so in every output format and exits with the incomplete code, which outranks the findings code.
 3. **The same input gives the same output.** For the same input bytes, working directory and release binary, the JSON and SARIF reports are identical byte for byte. For a live scan, the same definitions give the same report whatever order the server sent them in.
-4. **Every finding explains itself, safely.** A finding names its rule id, quotes the evidence that triggered it and gives a fix. Text quoted from a server or a config is escaped for the place it is written: control, bidi and invisible characters are shown as visible codes, and nothing a server wrote can act as a terminal escape sequence or a CI log command.
+4. **Every finding explains itself, safely.** A finding names its rule id and check, quotes the evidence in the input that triggered it and gives a fix. Text quoted from a server or a config is escaped for the place it is written: control, bidi and invisible characters are shown as visible codes, and nothing a server wrote can act as a terminal escape sequence or a CI log command.
 5. **A rule id means one thing forever.** A released id is never reused for a different check, and its documentation link keeps working. After `v1.0.0`, the CLI flags, the exit codes, and the `lintmark.lock`, suppression and JSON formats change only in a major version.
 6. **Secrets stay out.** From a server's launch settings, a report shows only the command, the package it runs with its version, the names of environment variables and headers, and an address as scheme, host, port and path. Values of environment variables and headers, other arguments, and the credentials and query string of an address never appear in a report or in `lintmark.lock`.
 
@@ -126,10 +140,10 @@ flowchart LR
 
 **Entities**
 
-- **Server:** a name; where it was declared (file and position); and its transport. For stdio: the command, the package it launches with its version, and the names of its environment variables. For HTTP: the address as scheme, host, port and path, and the names of its headers. Nothing else from the launch settings is kept.
+- **Server:** a name; where it was declared (file and position); and its transport. For stdio: the command, the package it launches with its version, and the names of its environment variables. For HTTP: the address as scheme, host, port and path, and the names of its headers. It also holds three facts the collector works out before it drops the values: whether each value is written in the file or taken from the environment, whether a written value has the shape of a credential, and whether the command is a shell or a download piped into one. Nothing else from the launch settings is kept.
 - **Tool:** the whole object the server declared, including fields Lintmark has no rule for. In the current specification those are `name`, `title`, `description`, `inputSchema`, `outputSchema`, `annotations`, `icons` and `_meta` ([MCP schema, 2026-07-28](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2026-07-28/schema.ts)).
 - **Rule status:** for each server and rule, evaluated or not evaluated, with the reason, such as "no tool definitions for this server" or "no pin file".
-- **Finding:** rule id, severity, the server and tool it concerns, escaped evidence, a fix, and a location. The location is a file and line in the user's repository when there is one: the config entry that declares the server, or the manifest. GitHub code scanning needs that path, so a finding from a live scan points at the config entry the server was started from.
+- **Finding:** rule id, check, the set the check is in, severity, the server and tool it concerns, escaped evidence, a fix, and a location. The location is a file and line in the user's repository when there is one: the config entry that declares the server, or the manifest. GitHub code scanning needs that path, so a finding from a live scan points at the config entry the server was started from.
 - **Pin entry:** `lintmark.lock` has a format version and, per server and tool, the tool's whole definition in canonical form with its SHA-256 hash.
 - **Suppression:** a rule id, a server, a tool, the hash of the definition it applies to, and a justification, which must not be empty.
 
@@ -137,6 +151,7 @@ flowchart LR
 
 Things a reader might expect from a tool in this space that Lintmark does not do.
 
+- **The most detectors.** Ramparts ships 52 pattern rules and a model layer. Lintmark ships fewer checks and publishes how often each one is right.
 - **A runtime proxy or firewall.** Lintmark checks definitions before a server is connected. Enforcement at request time belongs in an AI gateway.
 - **Judging whether a server's purpose is legitimate.** It reports what the definitions say and allow, not whether the server should exist.
 - **Model-based classification.** No rule calls a model, local or hosted.

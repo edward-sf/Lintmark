@@ -146,3 +146,53 @@ No waiver was needed: web access worked and every claim above has a source that 
 ## Changes after the challenge pass
 
 A fresh agent challenged the ADR drafted from these notes, and read sources of its own. Its findings corrected five things above, in place: what `zizmor-action` does; what NFKC folds; what Agent Scan's issue 482 says; who proposed Ramparts' lockfile; and whether prompts, resources and server instructions can be pinned from a static input. It also found the problem these notes missed: a config file holds no tool definitions, so a static scan of a config alone can evaluate only the transport rule. The ADR's review notes record what changed in the decision.
+
+## Second round, after the owner's questions at Gate 1
+
+At Gate 1 the owner asked how Lintmark can differ from Ramparts in a way that adds to what its users can do, said any addition must be secure, and said false positives must be designed for from research into approaches that work. These notes answer from sources opened on 2026-12-11.
+
+### Ramparts, read again for what it does not do
+
+- **Its approval record is a file on one machine.** Drift baselines are kept under `~/.ramparts/`. "First sight silently establishes the baseline", and re-baselining means deleting the file. So a fresh CI runner has no baseline, the first scan there approves whatever it sees, and no reviewer is shown an approval. [Security features, MCP Rug Pulls](https://github.com/highflame-ai/ramparts/blob/main/docs/security-features.md)
+- **It reads a server's definitions only by connecting to it.** `scan` and `scan-config` both connect. `replay` re-renders a saved scan result in another format; it does not rescan. [Features](https://github.com/highflame-ai/ramparts/blob/main/docs/features.md), [CLI reference](https://github.com/highflame-ai/ramparts/blob/main/docs/cli.md)
+- **Its known-vulnerability check needs the network** and fails soft: an outage is "treated as 'no findings'". [Features](https://github.com/highflame-ai/ramparts/blob/main/docs/features.md)
+- **I found no way to suppress one finding.** The CLI reference and the configuration reference list a severity gate (`--fail-on-findings`) and a switch for the whole YARA layer, and nothing per finding. [CLI reference](https://github.com/highflame-ai/ramparts/blob/main/docs/cli.md), [Configuration](https://github.com/highflame-ai/ramparts/blob/main/docs/configuration.md)
+- **It competes on coverage.** 52 YARA rules, a model layer, agent skill files and skill bundles, known-vulnerability lookups, cross-origin analysis, a REST server and an MCP server mode. [README](https://github.com/highflame-ai/ramparts/blob/main/README.md)
+- **Its roadmap overlaps Lintmark's, and has not moved.** Its maintainer opened four proposals on 2026-04-26: a lockfile of hashes ([97](https://github.com/highflame-ai/ramparts/issues/97)), analysis of dangerous tool combinations across servers ([98](https://github.com/highflame-ai/ramparts/issues/98)), a YAML rule format ([99](https://github.com/highflame-ai/ramparts/issues/99)) and automatic fixes for config problems ([100](https://github.com/highflame-ai/ramparts/issues/100)). All four were still open on 2026-12-11; three have no comments. Proposal 98 asks, as an open question, "How to handle false positives". Proposal 100 names four config problems worth fixing: secrets written into `env` blocks, `http://` transports, over-broad allowed directories, and unpinned `npx` or `uvx` packages.
+- **No peer document names a check over tool annotations.** A search of every peer document saved in this session for `readOnlyHint`, `destructiveHint` and `annotations` found them only in the MCP schema. Rule files were not read, so this is not proof that no such check exists.
+- **No peer publishes how often it is right.** The READMEs of Agent Scan, Cisco MCP Scanner and Ramparts, and Ramparts' detector reference, give no false-positive rate or benchmark. Ramparts says "inaccuracies are inevitable". [README](https://github.com/highflame-ai/ramparts/blob/main/README.md)
+
+### False positives in MCP scanners: what the fixes show
+
+- **One Cisco rule needed three fixes in seven weeks.** The first bounded an unlimited gap between a verb and its object to 40 characters and added a guard for negations such as "secret-free". [PR 244](https://github.com/cisco-ai-defense/mcp-scanner/pull/244), merged 2026-10-20. The second stopped the gap crossing a full stop or semicolon, because "Returns only cached results; this tool never contacts the network" was flagged as coercion. [PR 276](https://github.com/cisco-ai-defense/mcp-scanner/pull/276), merged 2026-10-22. The third added guards for consent steps ("Only call this tool after the user has confirmed") and negated disclosure ("Never include the private key in your response"). [PR 316](https://github.com/cisco-ai-defense/mcp-scanner/pull/316), merged 2026-12-05.
+- **Each fix shipped cases on both sides.** PR 276 added seven cases that must not fire, taken from real servers including Microsoft's Azure server, and five that must.
+- **The lesson in those fixes:** forceful or restrictive wording is not evidence. A pattern has to match inside one clause, allow for negation, and be tested against near misses from real descriptions.
+- **A finding that cites nothing in the input cannot be checked.** Agent Scan's model judge reported a secret because of its own redaction marker, with "no file/line to point to". One user found 22 of 27 high findings in a scan of 163 skills were this pattern. The report is open. [Issue 412](https://github.com/snyk/agent-scan/issues/412)
+
+### How established analysers keep false positives down
+
+- **Google's Tricorder** counts an "effective false positive": "any report from the tool where a user chooses not to take action". A new analyser must be easy to understand with a clear fix, and "developers should feel that we are pointing out an actual issue at least 90% of the time", measured by running it "on existing code" and manually checking a sample. Results are shown at code review, where a rate under 10% is enforced, and analysers with a high "not useful" rate are put on probation or turned off. It also found that usage drops when developers must open a dashboard or run a separate tool. [Sadowski et al., ICSE 2015](https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/43322.pdf)
+- **zizmor** gives every finding a severity and a confidence, and has three personas. The default is for "high-signal, low-noise, actionable security findings"; the auditor persona adds "findings that are likely to be false positives", for people who review by hand. Some audits produce only auditor-level results. [Usage, Using personas](https://github.com/zizmorcore/zizmor/blob/main/docs/usage.md)
+- **CodeQL** gives every query a `@precision` of low, medium, high or very-high, "the proportion of query results that are true positives". [Query metadata style guide](https://github.com/github/codeql/blob/main/docs/query-metadata-style-guide.md) GitHub reads the same value from SARIF as `properties.precision`, orders results by it, and uses it with the severity to decide what is shown by default. [SARIF support](https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support)
+- **Ruff** adds every new rule in preview, where it stays "for at least one minor release before being promoted to stable". [Versioning](https://github.com/astral-sh/ruff/blob/main/docs/versioning.md) Every pull request gets an ecosystem report: "a diff of linter and formatter behavior before and after the changes" on real projects. [CONTRIBUTING](https://github.com/astral-sh/ruff/blob/main/CONTRIBUTING.md)
+- **Clippy** keeps lints that "have occasional false positives" (pedantic) and "new lints that are still under development" (nursery) off by default. [README](https://github.com/rust-lang/rust-clippy/blob/main/README.md) `cargo lintcheck` runs it on a fixed set of crates and saves the warnings, to "check the diff and spot new or disappearing warnings". [lintcheck](https://github.com/rust-lang/rust-clippy/blob/main/lintcheck/README.md)
+
+### What the second round means for Lintmark
+
+Six practices recur, and each has a cheap form here.
+
+1. **A default set a team can gate on, and a second set for manual review.** zizmor's personas, Clippy's groups and Ruff's preview all keep unproven or noisy checks out of the default.
+2. **A check earns the default set by measurement on real input,** not by its author's judgement: Tricorder's 90% bar.
+3. **A corpus of real input, re-run on every change, with the diff shown:** Ruff's ecosystem report and Clippy's lintcheck. For Lintmark this is a snapshot test over saved definitions from public servers.
+4. **Every check ships near misses that must not fire,** and each false-positive report becomes one: Cisco's fixes.
+5. **Evidence that exists in the input,** and patterns that match within a clause: Agent Scan's issue 412 and Cisco's fixes.
+6. **A stated precision in the SARIF file,** which GitHub already uses to order results.
+
+On Ramparts: Lintmark cannot win on coverage and should not try, because each added detector adds false positives. What Ramparts does not have, and its design makes hard, is an approval that lives in the repository and is reviewed like code, a scan that says something useful without starting anything, and a stated rate for each check.
+
+### Sources not opened in the second round
+
+- **The Communications of the ACM article** "Lessons from Building Static Analysis Tools at Google" refused the request, so the Tricorder paper by the same team, hosted by Google, was read instead. Its text was extracted from the PDF by a script; the quotations are from that extraction.
+- **Semgrep's rule-testing guide** was not found at the path tried and is not cited.
+- **Peers' rule files are still unread,** so what their rules match is taken from their documents, issues and pull requests.
+- **Ramparts' behaviour was read from its documents, not observed.** No peer was installed or run.
