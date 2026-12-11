@@ -139,3 +139,104 @@ Five weeks part-time to v0.1, with the fixture corpus built first so every rule 
 - How many public servers to include in the published scan.
 - Name: "lintmark" looked free on crates.io on Dec 11, 2026. The only similar GitHub project, LintMark, is a Markdown formatter, so the README should lead with "MCP security linter". Reserve the crate early.
 ````
+
+## Questions and answers
+
+Asked one at a time on 2026-12-11. Each answer is the option the owner chose, in the words of that option.
+
+### 1. What `v1.0.0` means
+
+**Asked:** Your brief defines when v0.1 is done, but the roadmap I write runs to v1.0.0. What must be true for you to call Lintmark v1.0.0 (generally available)?
+
+**Options offered:**
+
+- Stable v0.1 scope: The brief's eight rules, three outputs, pin file and GitHub Action, with rule ids, CLI flags, lintmark.lock and the JSON format frozen under semver, and the published false-positive target met on the public-server scan.
+- Plus outside adoption: The stable scope above, and Lintmark's Action is running in the CI of MCP servers or teams other than you.
+- Plus local-model check: The stable scope above, and the optional local-model check for subtler injection text (your first open question) has shipped.
+
+**The owner's answer:** "Stable v0.1 scope"
+
+### 2. Which of the stack is fixed
+
+**Asked:** The next stage tests your brief's stack against real projects in this domain (mcp-scan, for one, is Python). Which parts of the brief's tech-stack table are decided, and which may the research overturn?
+
+**Options offered:**
+
+- Rust fixed, rest open: Rust is the point of the project (the brief's portfolio signal is 'Production Rust'). rmcp, clap, serde, regex, cargo-dist and the composite Action are proposals that research may keep or replace.
+- Whole table fixed: Every row is decided. Research only checks maturity and records the table as your decision.
+- Everything open: Rust is a proposal too. Research may recommend another language if the peers point that way.
+
+**The owner's answer:** "Everything open"
+
+### 3. License
+
+**Asked:** The brief publishes Lintmark on crates.io and GitHub Releases but names no license. Which license should the LICENSE file carry?
+
+**Options offered:**
+
+- MIT: Shortest and most permissive. No explicit patent grant.
+- Apache-2.0: Permissive, with an explicit patent grant and a NOTICE requirement.
+- MIT OR Apache-2.0: Dual license, the convention for Rust crates. Users pick either; the repo carries both texts.
+- Proprietary: No LICENSE file; the source stays all rights reserved even though the repo is public.
+
+**The owner's answer:** "MIT OR Apache-2.0"
+
+## Playback
+
+Presented to the owner on 2026-12-11. It is confirmed only if a `## Confirmation` heading follows it.
+
+### Product statement
+
+Lintmark is a security linter for MCP servers: a CLI and a GitHub Action that audit a server's tool definitions before the server is connected to an agent. It inspects the definitions statically from a config file or manifest, can connect to a running server over stdio or HTTP, and pins each server's definitions so that a later change is reported. Its output is a scored report in the terminal, JSON, and SARIF 2.1.0 for GitHub code scanning.
+
+It is for security and platform engineers who approve servers for an organisation's agents, MCP server authors who want every release checked in CI, teams that run approved servers and want an alert when their tools change, and the owner in their governance role, as evidence for an approved-server list that feeds the AI gateway's allowlist.
+
+It should exist because agents treat tool descriptions as trusted instructions, so a malicious or careless server can hide instructions in its descriptions, ask for broad access, or change its tools after a user approved them, and most teams install servers from registries with no review step.
+
+What the brief says makes it distinct from the scanners those people can use today (it names Invariant Labs' mcp-scan and the official MCP Inspector): SARIF output made for CI, a pin file for drift, deterministic rules that run offline, and a documentation page for every rule. The research stage tests that claim.
+
+The name is Lintmark, as the owner gave it.
+
+### What `v1.0.0` means
+
+The scope the brief gives v0.1, made stable:
+
+- the eight rules R001 to R008, the terminal, JSON and SARIF 2.1.0 outputs, `--fail-on` exit codes, the `lintmark.lock` pin file and the GitHub Action all ship;
+- rule ids, CLI flags, the `lintmark.lock` format and the JSON format are frozen under semantic versioning;
+- the false-positive rate on the public-server scan is published and meets the target the brief says is set after week 3;
+- the brief's v0.1 criteria still hold: every flaw in the fixture corpus is caught, the clean fixtures produce no high-severity finding, SARIF findings appear in the GitHub Security tab of a demo repository, and a static scan of a typical server finishes in under two seconds.
+
+Outside adoption and the local-model check are not required for `v1.0.0`.
+
+### Constraints
+
+**Fixed**, each from the brief:
+
+- It costs nothing to run: no hosted service and no model calls. It runs on its users' machines and CI runners. ("The running cost is $0 because the linter is a binary that runs on its users' machines and runners. There is no service.")
+- Rules are deterministic and explainable, and every finding cites its rule, the evidence and a fix.
+- It works offline against a config or manifest, and live against stdio and HTTP servers, with static mode the default.
+- It fits CI: a severity threshold sets the exit code, and SARIF 2.1.0 goes to GitHub code scanning.
+- Rule ids are stable, so suppressions and documentation links never break.
+
+**Open**, by the owner's answer "Everything open": every row of the brief's tech-stack table is a proposal that research may keep or replace. That is Rust; the official Rust MCP SDK `rmcp`; `clap` and `serde`; `regex` with Unicode property checks; `cargo-dist` and crates.io; and a composite GitHub Action that downloads a release binary. No stack is chosen yet.
+
+### Distribution and license
+
+Open source under `MIT OR Apache-2.0`, the owner's choice. Distributed as release binaries on GitHub Releases, through a package registry (crates.io in the brief, open with the rest of the stack), and as a GitHub Action, with one documentation page per rule on GitHub Pages.
+
+### Non-goals
+
+- A runtime proxy or firewall: enforcement at request time belongs in the AI gateway.
+- Judging whether a server's purpose is legitimate.
+- LLM-based classification in v0.1. A local-model check may come later as an option, and `v1.0.0` does not need it.
+
+### Assumptions
+
+Each is the agent's, made in place of a question, for the owner to correct.
+
+1. The owner is the only reviewer, so pull requests need zero approvals.
+2. "Single static binary" is a reason the brief gives for Rust, not a requirement of its own. Research weighs it; it does not rule out a stack that needs a runtime.
+3. Because Rust is open, so are the things that follow from it: the "Production Rust" portfolio signal and reserving the crate name on crates.io wait for the stack decision.
+4. "Five weeks part-time" is a plan, not a deadline. The roadmap orders the work and does not date it.
+5. GitHub is the only CI platform with first-class support (the Action and code scanning). Other CI systems use the CLI, its exit codes and its JSON or SARIF files.
+6. The brief's two remaining open questions, whether to add a local-model check after v0.1 and how many public servers the published scan covers, stay open and are not part of what `v1.0.0` means.
