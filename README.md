@@ -2,7 +2,7 @@
 
 An MCP security linter: it checks the tool definitions of MCP servers before those servers are put in front of an agent.
 
-> **Status:** pre-release. `v0.1.0` is in progress, there is no code yet, and none of the capabilities below is available. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status:** pre-release. `v0.1.0` is in progress, the binary only prints its version and help so far, and none of the capabilities below is available. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Why Lintmark?
 
