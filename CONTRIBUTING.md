@@ -92,6 +92,7 @@ All pre-GA work is tracked under the single **`v1.0.0`** GitHub Milestone:
 - **`[v0.N.0]` Parent Issues (`epic`):** Track each vertical release phase and its exit criteria.
 - **Sub-Issues:** Linked natively under their parent phase issue.
 - **Linking PRs:** The pull request that completes a sub-issue uses `Closes #<number>` in its description, so merging it closes the sub-issue and updates its parent's progress; when a sub-issue needs a second pull request, the earlier one uses `Refs #<number>`.
+- **Labels and milestone on PRs:** Every pull request carries the same `area:*` labels and the same milestone as the sub-issue it addresses. A pull request with no sub-issue takes the `area:*` label for what it changes and the milestone its work belongs to, which is `v1.0.0` until that release is out.
 
 Each sub-issue is sized for one or two focused pull requests. Each sub-issue owns one branch, named `<type>/<issue-number>-<short-kebab-summary>`. No branch carries work for two issues. Each pull request addresses exactly one sub-issue. The pull request that completes it uses `Closes #<number>`; when a sub-issue needs a second pull request, the earlier one uses `Refs #<number>`.
 
@@ -102,7 +103,7 @@ Each sub-issue is sized for one or two focused pull requests. Each sub-issue own
 Before requesting review or merging a PR, verify:
 
 1. Branch name and PR title pass the `PR Conventions` check.
-2. PR links its one sub-issue with `Closes #N`, or `Refs #N` if a later PR will complete it.
+2. PR links its one sub-issue with `Closes #N`, or `Refs #N` if a later PR will complete it, and carries that sub-issue's `area:*` labels and milestone.
 3. Tests cover both happy paths and failure/edge cases, and the checks pass locally:
 
    ```bash
