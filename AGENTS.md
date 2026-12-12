@@ -72,5 +72,6 @@ Every change reaches `main` through a pull request that addresses one sub-issue.
 - Each sub-issue owns one branch, named `<type>/<issue-number>-<short-kebab-summary>`. No branch carries work for two issues.
 - Each pull request addresses exactly one sub-issue. The pull request that completes it uses `Closes #<number>`; when a sub-issue needs a second pull request, the earlier one uses `Refs #<number>`.
 - A branch without an issue number is only for a small maintenance or documentation change that has no sub-issue, and its pull request closes no issue.
+- Every pull request carries the same `area:*` labels and the same milestone as the sub-issue it addresses. A pull request with no sub-issue takes the `area:*` label for what it changes and the milestone its work belongs to, which is `v1.0.0` until that release is out.
 - Branch names are lowercase and use a prefix from `CONTRIBUTING.md`; pull request titles follow Conventional Commits with a type from `CONTRIBUTING.md`. The `PR Conventions` check enforces both.
 - Never commit secrets or a real environment file. The secret scan and push protection catch mistakes; they do not replace care.
