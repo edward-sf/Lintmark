@@ -13,3 +13,4 @@ include = ["/src/", "/tests/", "/docs/rules/", "/README.md", "/LICENSE*"]
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
+jsonc-parser = "0.34.2"
