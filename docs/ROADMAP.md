@@ -1,35 +1,35 @@
 # `Lintmark` — Roadmap to `v1.0.0`
 
-All work toward General Availability is tracked under the single **`v1.0.0` GitHub Milestone**, organized into **8 vertical phases** (`v0.1.0` → `v1.0.0`) using GitHub Parent Issues (`epic`) and native Sub-Issues.
+All work toward General Availability is tracked under the single [**`v1.0.0` GitHub Milestone**](https://github.com/edward-sf/Lintmark/milestone/1), organized into **8 vertical phases** (`v0.1.0` → `v1.0.0`) using GitHub Parent Issues (`epic`) and native Sub-Issues.
 
 Each phase ships runnable, tested, documented software rather than disconnected horizontal layers.
 
 ```mermaid
 flowchart LR
-    M1["v0.1.0\nFirst findings"] --> M2["v0.2.0\nThe rule set and the CI contract"]
-    M2 --> M3["v0.3.0\nConfig scans"]
-    M3 --> M4["v0.4.0\nLive scans"]
-    M4 --> M5["v0.5.0\nPin file and drift"]
-    M5 --> M6["v0.6.0\nGitHub code scanning"]
-    M6 --> M7["v0.7.0\nMeasured precision and the public scan"]
-    M7 --> M8["v1.0.0\nStable release"]
+    M1["v0.1.0 (#1)\nFirst findings"] --> M2["v0.2.0 (#10)\nThe rule set and the CI contract"]
+    M2 --> M3["v0.3.0 (#17)\nConfig scans"]
+    M3 --> M4["v0.4.0 (#22)\nLive scans"]
+    M4 --> M5["v0.5.0 (#27)\nPin file and drift"]
+    M5 --> M6["v0.6.0 (#33)\nGitHub code scanning"]
+    M6 --> M7["v0.7.0 (#38)\nMeasured precision and the public scan"]
+    M7 --> M8["v1.0.0 (#43)\nStable release"]
 ```
 
 ---
 
-## Phase 1 — `v0.1.0`: First findings
+## Phase 1 — `v0.1.0`: First findings ([#1](https://github.com/edward-sf/Lintmark/issues/1))
 
 **Goal:** A reviewer runs a released binary on a saved `tools/list` file and sees hidden instructions reported with their evidence and a fix.
 
 ### Sub-Issues
-- Scaffold the Rust package, dev environment and CI
-- Build the fixture corpus of flawed and clean definitions
-- Read saved tools/list files into the normalized model
-- Add the rule engine with two sets of checks and rule status
-- Detect hidden instructions (R001)
-- Measure checks against a corpus of real definitions
-- Report findings in the terminal with safe escaping
-- Release binaries and the crate
+- [#2](https://github.com/edward-sf/Lintmark/issues/2) — Scaffold the Rust package, dev environment and CI
+- [#3](https://github.com/edward-sf/Lintmark/issues/3) — Build the fixture corpus of flawed and clean definitions
+- [#4](https://github.com/edward-sf/Lintmark/issues/4) — Read saved tools/list files into the normalized model
+- [#5](https://github.com/edward-sf/Lintmark/issues/5) — Add the rule engine with two sets of checks and rule status
+- [#6](https://github.com/edward-sf/Lintmark/issues/6) — Detect hidden instructions (R001)
+- [#7](https://github.com/edward-sf/Lintmark/issues/7) — Measure checks against a corpus of real definitions
+- [#8](https://github.com/edward-sf/Lintmark/issues/8) — Report findings in the terminal with safe escaping
+- [#9](https://github.com/edward-sf/Lintmark/issues/9) — Release binaries and the crate
 
 ### Exit Criteria
 - Running the released `v0.1.0` binary on a flawed fixture prints an R001 finding with its check, the quoted evidence and a fix.
@@ -41,17 +41,17 @@ flowchart LR
 
 ---
 
-## Phase 2 — `v0.2.0`: The rule set and the CI contract
+## Phase 2 — `v0.2.0`: The rule set and the CI contract ([#10](https://github.com/edward-sf/Lintmark/issues/10))
 
 **Goal:** A server author fails a CI job on a serious finding in their saved definitions and reads the same result as JSON.
 
 ### Sub-Issues
-- Detect over-broad capability and weak input schemas (R004, R005)
-- Detect sensitive parameters (R006)
-- Check metadata quality (R008)
-- Detect cross-tool shadowing (R002)
-- Write JSON reports that are identical for identical input
-- Set exit codes from --fail-on and from incomplete scans
+- [#11](https://github.com/edward-sf/Lintmark/issues/11) — Detect over-broad capability and weak input schemas (R004, R005)
+- [#12](https://github.com/edward-sf/Lintmark/issues/12) — Detect sensitive parameters (R006)
+- [#13](https://github.com/edward-sf/Lintmark/issues/13) — Check metadata quality (R008)
+- [#14](https://github.com/edward-sf/Lintmark/issues/14) — Detect cross-tool shadowing (R002)
+- [#15](https://github.com/edward-sf/Lintmark/issues/15) — Write JSON reports that are identical for identical input
+- [#16](https://github.com/edward-sf/Lintmark/issues/16) — Set exit codes from --fail-on and from incomplete scans
 
 ### Exit Criteria
 - Every flaw in the fixture corpus for R001, R002, R004, R005, R006 and R008 is caught by one of the two sets, and the clean fixtures produce no high-severity finding.
@@ -62,15 +62,15 @@ flowchart LR
 
 ---
 
-## Phase 3 — `v0.3.0`: Config scans
+## Phase 3 — `v0.3.0`: Config scans ([#17](https://github.com/edward-sf/Lintmark/issues/17))
 
 **Goal:** A team scans the `.mcp.json` in their repository, with nothing started, and sees which servers are launched unsafely, with no secret in any output.
 
 ### Sub-Issues
-- Read config files into the normalized model
-- Drop secret values in the collector
-- Check launch and transport hygiene from a config (R007)
-- Prove that a static scan starts nothing
+- [#18](https://github.com/edward-sf/Lintmark/issues/18) — Read config files into the normalized model
+- [#19](https://github.com/edward-sf/Lintmark/issues/19) — Drop secret values in the collector
+- [#20](https://github.com/edward-sf/Lintmark/issues/20) — Check launch and transport hygiene from a config (R007)
+- [#21](https://github.com/edward-sf/Lintmark/issues/21) — Prove that a static scan starts nothing
 
 ### Exit Criteria
 - A scan of a config alone reports R007 findings on the line that declares each server, and lists the other rules as not evaluated.
@@ -80,15 +80,15 @@ flowchart LR
 
 ---
 
-## Phase 4 — `v0.4.0`: Live scans
+## Phase 4 — `v0.4.0`: Live scans ([#22](https://github.com/edward-sf/Lintmark/issues/22))
 
 **Goal:** A reviewer scans a running server over stdio or HTTP, only on request, and gets every rule but drift evaluated.
 
 ### Sub-Issues
-- Add a fixture server for live tests
-- Collect definitions from a live stdio server
-- Collect definitions from a live HTTP server
-- Check for missing authentication in a live scan (R007)
+- [#23](https://github.com/edward-sf/Lintmark/issues/23) — Add a fixture server for live tests
+- [#24](https://github.com/edward-sf/Lintmark/issues/24) — Collect definitions from a live stdio server
+- [#25](https://github.com/edward-sf/Lintmark/issues/25) — Collect definitions from a live HTTP server
+- [#26](https://github.com/edward-sf/Lintmark/issues/26) — Check for missing authentication in a live scan (R007)
 
 ### Exit Criteria
 - A live scan of the fixture server, over stdio and over streamable HTTP, reports the same findings as a static scan of the same definitions.
@@ -99,16 +99,16 @@ flowchart LR
 
 ---
 
-## Phase 5 — `v0.5.0`: Pin file and drift
+## Phase 5 — `v0.5.0`: Pin file and drift ([#27](https://github.com/edward-sf/Lintmark/issues/27))
 
 **Goal:** A team commits `lintmark.lock`, reviews a re-pin as a diff, and is told which field of which tool changed.
 
 ### Sub-Issues
-- Write tool definitions in canonical form and hash them
-- Write lintmark.lock with an explicit command
-- Scan pinned definitions offline
-- Detect definition drift (R003)
-- Suppress a finding with a justification
+- [#28](https://github.com/edward-sf/Lintmark/issues/28) — Write tool definitions in canonical form and hash them
+- [#29](https://github.com/edward-sf/Lintmark/issues/29) — Write lintmark.lock with an explicit command
+- [#30](https://github.com/edward-sf/Lintmark/issues/30) — Scan pinned definitions offline
+- [#31](https://github.com/edward-sf/Lintmark/issues/31) — Detect definition drift (R003)
+- [#32](https://github.com/edward-sf/Lintmark/issues/32) — Suppress a finding with a justification
 
 ### Exit Criteria
 - `lintmark pin` writes a `lintmark.lock` whose diff, after a server changes, shows the changed text.
@@ -119,15 +119,15 @@ flowchart LR
 
 ---
 
-## Phase 6 — `v0.6.0`: GitHub code scanning
+## Phase 6 — `v0.6.0`: GitHub code scanning ([#33](https://github.com/edward-sf/Lintmark/issues/33))
 
 **Goal:** A repository adds one workflow step and sees Lintmark's findings in its Security tab, on pull requests and on a schedule.
 
 ### Sub-Issues
-- Write SARIF 2.1.0 reports for GitHub code scanning
-- Publish a documentation page for every rule
-- Add the GitHub Action
-- Show findings in a demo repository
+- [#34](https://github.com/edward-sf/Lintmark/issues/34) — Write SARIF 2.1.0 reports for GitHub code scanning
+- [#35](https://github.com/edward-sf/Lintmark/issues/35) — Publish a documentation page for every rule
+- [#36](https://github.com/edward-sf/Lintmark/issues/36) — Add the GitHub Action
+- [#37](https://github.com/edward-sf/Lintmark/issues/37) — Show findings in a demo repository
 
 ### Exit Criteria
 - A demo repository that runs the Action shows Lintmark's findings in its Security tab, each linked to its rule page.
@@ -138,15 +138,15 @@ flowchart LR
 
 ---
 
-## Phase 7 — `v0.7.0`: Measured precision and the public scan
+## Phase 7 — `v0.7.0`: Measured precision and the public scan ([#38](https://github.com/edward-sf/Lintmark/issues/38))
 
 **Goal:** A reader of any rule page sees how often each check is right on real servers, and reads what a scan of popular servers found.
 
 ### Sub-Issues
-- Grow the corpus with Lintmark's own live scan
-- Publish each check's measured rate
-- Report problems found in public servers to their maintainers
-- Publish the scan write-up
+- [#39](https://github.com/edward-sf/Lintmark/issues/39) — Grow the corpus with Lintmark's own live scan
+- [#40](https://github.com/edward-sf/Lintmark/issues/40) — Publish each check's measured rate
+- [#41](https://github.com/edward-sf/Lintmark/issues/41) — Report problems found in public servers to their maintainers
+- [#42](https://github.com/edward-sf/Lintmark/issues/42) — Publish the scan write-up
 
 ### Exit Criteria
 - The corpus holds definitions from at least 25 public servers.
@@ -157,15 +157,15 @@ flowchart LR
 
 ---
 
-## Phase 8 — `v1.0.0`: Stable release
+## Phase 8 — `v1.0.0`: Stable release ([#43](https://github.com/edward-sf/Lintmark/issues/43))
 
 **Goal:** A team can depend on Lintmark: its rule ids, flags, exit codes and file formats change only in a major version.
 
 ### Sub-Issues
-- Freeze the public surface
-- Write the installation, usage and upgrade guide
-- Review the six guarantees and the brief's four tests
-- Publish v1.0.0
+- [#44](https://github.com/edward-sf/Lintmark/issues/44) — Freeze the public surface
+- [#45](https://github.com/edward-sf/Lintmark/issues/45) — Write the installation, usage and upgrade guide
+- [#46](https://github.com/edward-sf/Lintmark/issues/46) — Review the six guarantees and the brief's four tests
+- [#47](https://github.com/edward-sf/Lintmark/issues/47) — Publish v1.0.0
 
 ### Exit Criteria
 - Snapshot tests cover the rule ids, the CLI flags, the exit codes and the lock, suppression and JSON formats.
