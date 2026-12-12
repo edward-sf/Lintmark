@@ -6,10 +6,7 @@ mod model;
 // `expect` fails the lint check once every item is used, so this line cannot go stale.
 #[cfg_attr(
     not(test),
-    expect(
-        dead_code,
-        reason = "no rule is listed yet, and no report links a rule's page"
-    )
+    expect(dead_code, reason = "no report links a rule's page yet")
 )]
 mod rules;
 mod terminal;

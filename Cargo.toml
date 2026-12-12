@@ -14,6 +14,19 @@ include = ["/src/", "/tests/", "/docs/rules/", "/README.md", "/LICENSE*"]
 [dependencies]
 clap = { version = "4", features = ["derive"] }
 jsonc-parser = "0.34.2"
+regex = "1.13.2"
+unicode-normalization = "0.1.26"
 
 [dev-dependencies]
 insta = { version = "1.49.0", default-features = false }
+
+# The regex engine is many times slower without optimization, and a test holds the scan of a
+# one-megabyte description to one second. Tests build the engine as a release does.
+[profile.dev.package.regex-automata]
+opt-level = 3
+
+[profile.dev.package.aho-corasick]
+opt-level = 3
+
+[profile.dev.package.memchr]
+opt-level = 3
