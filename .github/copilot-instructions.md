@@ -8,4 +8,4 @@ Follow `AGENTS.md` at the repository root. It is the canonical guide for every c
 - Invariants, in full in `AGENTS.md`: 1. inert unless asked; 2. never clean for what was not checked; 3. same input, same bytes; 4. server text is hostile data; 5. ids and formats are frozen; 6. secret values never enter the model; 7. approval is explicit, so no scan writes `lintmark.lock`; 8. a check is measured before it enters the default set.
 - Branches: `<type>/<issue-number>-<short-kebab-summary>`. Pull request titles: Conventional Commits.
 - Each pull request addresses one sub-issue: `Closes #<number>` from the one that completes it, `Refs #<number>` from an earlier one.
-- Verification commands: none yet; the sub-issue "Scaffold the Rust package, dev environment and CI" in `v0.1.0` establishes them.
+- Verification commands, in full in `AGENTS.md`: `cargo fmt --check`, `cargo clippy --all-targets --locked -- --deny warnings`, `cargo test --locked`, `cargo build --release --locked`, `cargo audit --deny warnings` and `cargo package --locked`.

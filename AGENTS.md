@@ -53,7 +53,15 @@ The stack is Rust on the stable toolchain, with the libraries ADR-0001 names.
   - Every live operation has a timeout and a size limit, and a child process is killed and reaped on every path, errors and timeouts included.
   - Text patterns use the `regex` crate only, which does not backtrack. A pattern matches inside one clause, with a bounded gap and a guard for negation. Forceful words alone are never a match.
   - Build and test with `--locked`.
-- **Verification before pushing.** There are no verification commands yet. The sub-issue "Scaffold the Rust package, dev environment and CI" in `v0.1.0` establishes them, and this section will list them.
+- **Verification before pushing.** Run these from the repository root and see each one pass. The `CI` workflow runs the same commands, with the tests on Linux, macOS and Windows:
+  - `cargo fmt --check`
+  - `cargo clippy --all-targets --locked -- --deny warnings`
+  - `cargo test --locked`
+  - `cargo build --release --locked`
+  - `cargo audit --deny warnings`, after a one-time `cargo install cargo-audit --locked`
+  - `cargo package --locked`, which needs the changes committed first
+
+  Cargo is the only task runner. `rustup` installs the toolchain pinned in `rust-toolchain.toml` the first time a `cargo` command runs.
 
 ## 4. Git, Branch and Pull Request Workflow
 

@@ -11,7 +11,7 @@ Where GitHub offers rulesets to this repository, the `main` branch is protected 
 - **Pull Requests required:** Direct pushes to `main` are blocked; every change lands via a PR.
 - **Linear history enforced:** Merge commits are disabled; **Squash & Merge** is the default (using the PR title as the commit subject), with Rebase & Merge available when multi-commit history is intentional.
 - **Force pushes & deletions blocked:** `main` cannot be force-pushed or deleted.
-- **Required status checks:** `PR Conventions` and `Secret scan` from the first session; the scaffold sub-issue adds the project's CI checks. CodeQL runs on every pull request and reports to the Security tab; it is not a required check until the scaffold sub-issue decides.
+- **Required status checks:** `PR Conventions`, `Secret scan`, and the eight checks of the `CI` workflow: `Format`, `Lint`, `Test (Linux)`, `Test (macOS)`, `Test (Windows)`, `Build`, `Audit` and `Package`. CodeQL analyses the Rust code and the workflow files on every pull request and reports to the Security tab; it is not a required check.
 - **Conversation resolution:** All PR review threads must be resolved prior to merge.
 - **Auto-delete head branches:** Merged PR branches are deleted automatically on GitHub.
 
@@ -103,7 +103,18 @@ Before requesting review or merging a PR, verify:
 
 1. Branch name and PR title pass the `PR Conventions` check.
 2. PR links its one sub-issue with `Closes #N`, or `Refs #N` if a later PR will complete it.
-3. Tests cover both happy paths and failure/edge cases, and pass.
+3. Tests cover both happy paths and failure/edge cases, and the checks pass locally:
+
+   ```bash
+   cargo fmt --check
+   cargo clippy --all-targets --locked -- --deny warnings
+   cargo test --locked
+   cargo build --release --locked
+   cargo audit --deny warnings
+   cargo package --locked
+   ```
+
+   `cargo audit` needs a one-time `cargo install cargo-audit --locked`, and `cargo package` needs the changes committed first. Cargo is the only task runner: from a fresh clone, `cargo run -- --help` builds and runs Lintmark, and `rustup` installs the toolchain pinned in `rust-toolchain.toml`. Building and testing need no secret (see `.env.example`).
 
 4. **Lintmark invariants** (when the change touches application code):
    - A static scan still starts no process and opens no connection, and network or process code exists only in the live collector (`AGENTS.md` invariant 1).

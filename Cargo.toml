@@ -1,0 +1,15 @@
+[package]
+name = "lintmark"
+version = "0.1.0"
+edition = "2024"
+description = "A security linter for MCP servers' tool definitions"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/edward-sf/Lintmark"
+readme = "README.md"
+keywords = ["mcp", "security", "linter", "sarif"]
+categories = ["command-line-utilities", "development-tools"]
+# The published crate holds the source, its tests and the rule pages embedded from docs/rules/ (ADR-0001).
+include = ["/src/", "/tests/", "/docs/rules/", "/README.md", "/LICENSE*"]
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
