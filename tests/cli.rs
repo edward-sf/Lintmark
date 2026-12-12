@@ -21,3 +21,8 @@ fn version_prints_the_package_version() {
 fn help_lists_the_usage() {
     assert!(lintmark("--help").contains("Usage: lintmark"));
 }
+
+#[test]
+fn help_lists_the_flag_that_adds_the_audit_set() {
+    assert!(lintmark("--help").contains("--audit"));
+}

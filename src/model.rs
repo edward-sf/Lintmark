@@ -68,7 +68,8 @@ pub enum Json {
 
 /// A place in a file. Both numbers start at 1; a line ends at a line feed, and a column
 /// counts characters, not bytes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Positions are ordered as a reader meets them: by line, then by column.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Position {
     pub line: usize,
     pub column: usize,
