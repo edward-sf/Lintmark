@@ -85,17 +85,25 @@ pub fn scan(rules: &[&dyn Rule], model: &Model, audit: bool) -> Scan {
                     };
                     let status = hits.map(|hits| {
                         for hit in hits {
+                            // The set comes from the rule's declaration, so a hit cannot
+                            // move a check into another set. A check the rule does not
+                            // declare is a fault in the rule: it fails a debug build, and
+                            // a release build reports it rather than drop it.
+                            let declared = rule
+                                .checks()
+                                .iter()
+                                .find(|check| check.name == hit.check.name);
                             debug_assert!(
-                                rule.checks().contains(&hit.check),
+                                declared.is_some(),
                                 "{} does not declare the check `{}`",
                                 rule.id(),
                                 hit.check.name
                             );
-                            if runs(&hit.check) {
+                            if declared.is_none_or(runs) {
                                 findings.push(Finding {
                                     rule: rule.id(),
                                     severity: rule.severity(),
-                                    check: hit.check,
+                                    check: declared.copied().unwrap_or(hit.check),
                                     tool: hit.tool,
                                     evidence: hit.evidence,
                                     fix: hit.fix,
@@ -157,23 +165,47 @@ mod tests {
         set: Set::Audit,
     };
 
-    /// A test-only rule. Each of its checks fires once on every tool, last tool first, and
-    /// it cannot be evaluated for a server with no definitions.
+    /// A test-only rule. On every tool, last tool first, it makes one hit for each entry of
+    /// `hits`: the check the hit names, and its evidence. It cannot be evaluated for a
+    /// server with no definitions.
     struct Fake {
         id: &'static str,
         severity: Severity,
         checks: &'static [Check],
+        hits: &'static [(Check, &'static str)],
     }
 
     const MIXED: Fake = Fake {
         id: "T001",
         severity: Severity::High,
         checks: &[PRECISE, NOISY],
+        hits: &[(PRECISE, "precise fired"), (NOISY, "noisy fired")],
     };
     const AUDIT_ONLY: Fake = Fake {
         id: "T002",
         severity: Severity::Low,
         checks: &[NOISY],
+        hits: &[(NOISY, "noisy fired")],
+    };
+    /// Finds two things in one place, the later one first.
+    const TWICE: Fake = Fake {
+        id: "T003",
+        severity: Severity::Medium,
+        checks: &[PRECISE],
+        hits: &[(PRECISE, "second"), (PRECISE, "first")],
+    };
+    /// Its hit says that the check it declares in the audit set is in the default set.
+    const MISLABELLED: Fake = Fake {
+        id: "T004",
+        severity: Severity::Medium,
+        checks: &[PRECISE, NOISY],
+        hits: &[(
+            Check {
+                name: NOISY.name,
+                set: Set::Default,
+            },
+            "noisy fired",
+        )],
     };
 
     impl Rule for Fake {
@@ -195,10 +227,10 @@ mod tests {
                 .as_ref()
                 .ok_or(NotEvaluated::NoDefinitions)?;
             let hits = definitions.tools.iter().rev().flat_map(|tool| {
-                self.checks.iter().map(|check| Hit {
-                    check: *check,
+                self.hits.iter().map(|&(check, evidence)| Hit {
+                    check,
                     tool: name(tool),
-                    evidence: format!("{} fired", check.name),
+                    evidence: evidence.to_string(),
                     fix: "Rewrite the description.",
                     location: Some(Location {
                         path: definitions.path.clone(),
@@ -398,6 +430,53 @@ mod tests {
                 finding(&AUDIT_ONLY, NOISY, "list", 9),
                 finding(&AUDIT_ONLY, NOISY, "read", 9),
             ]
+        );
+    }
+
+    #[test]
+    fn findings_in_one_place_are_sorted_by_evidence() {
+        let model = model(vec![server("notes", Some(&[("read", 3)]))]);
+
+        let scan = scan(&[&TWICE], &model, false);
+
+        let evidence: Vec<&str> = scan.servers[0]
+            .findings
+            .iter()
+            .map(|finding| finding.evidence.as_str())
+            .collect();
+        assert_eq!(evidence, ["first", "second"]);
+    }
+
+    #[test]
+    fn the_set_of_a_finding_is_the_one_its_rule_declares() {
+        let model = model(vec![server("notes", Some(&[("read", 3)]))]);
+
+        let default = scan(&[&MISLABELLED], &model, false);
+        let audit = scan(&[&MISLABELLED], &model, true);
+
+        // The hit claims the default set; the rule declares the check in the audit set.
+        assert_eq!(default.servers[0].findings, []);
+        assert_eq!(
+            audit.servers[0].findings,
+            [finding(&MISLABELLED, NOISY, "read", 3)]
+        );
+    }
+
+    #[test]
+    #[cfg(debug_assertions)]
+    #[should_panic(expected = "T005 does not declare the check `noisy`")]
+    fn a_hit_from_a_check_the_rule_does_not_declare_fails_a_debug_build() {
+        const UNDECLARED: Fake = Fake {
+            id: "T005",
+            severity: Severity::Low,
+            checks: &[PRECISE],
+            hits: &[(NOISY, "noisy fired")],
+        };
+
+        scan(
+            &[&UNDECLARED],
+            &model(vec![server("notes", Some(&[("read", 3)]))]),
+            true,
         );
     }
 

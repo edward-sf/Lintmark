@@ -64,7 +64,8 @@ pub struct Check {
 /// id and severity to make a `Finding`.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Hit {
-    /// The check that found it: one of the checks the rule declares.
+    /// The check that found it: one of the checks the rule declares. The engine takes the
+    /// set from the rule's declaration, by the check's name.
     pub check: Check,
     /// The name of the tool it concerns, or `None` when it concerns the server itself.
     /// Hostile text.
