@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 use std::fs;
+use std::io::ErrorKind;
 use std::path::Path;
 
 use jsonc_parser::common::Ranged;
@@ -13,8 +14,9 @@ use crate::model::{
     Definitions, Incomplete, Json, Member, Model, Position, Reason, Server, Tool, Value,
 };
 
-/// JSON, plus the comments and trailing commas of a file kept by hand. Nothing else the
-/// parser can tolerate is allowed, so that a file has one reading.
+/// JSON, plus the comments and trailing commas of a file kept by hand. Every other
+/// extension the parser can switch off is off, so that a file has one reading. The parser
+/// still accepts a raw control character inside a string, which the model keeps as written.
 const OPTIONS: ParseOptions = ParseOptions {
     allow_comments: true,
     allow_trailing_commas: true,
@@ -38,11 +40,17 @@ pub fn read_tools_list(server: &str, path: &Path) -> Model {
     match fs::read_to_string(path) {
         Ok(text) => parse_tools_list(server, path, &text),
         Err(error) => {
+            // The kind, not the system's message, which differs between systems. Windows
+            // calls a directory "permission denied", so a directory is named here.
+            let kind = if path.is_dir() {
+                ErrorKind::IsADirectory
+            } else {
+                error.kind()
+            };
             let incomplete = Incomplete {
                 path: path.to_path_buf(),
                 position: None,
-                // The kind, not the system's message, which differs between systems.
-                reason: Reason::Unreadable(error.kind().to_string()),
+                reason: Reason::Unreadable(kind.to_string()),
             };
             model(server, path, None, vec![incomplete])
         }
@@ -114,11 +122,15 @@ impl Source<'_> {
             _ => Vec::new(),
         };
         // A saved response is the result object, or the whole JSON-RPC message, which keeps
-        // the result under `result`. Both places are read, so neither can hide a list.
+        // the result under `result`. Both places are read, and a `result` or a `tools` of
+        // the wrong type is reported, so neither place can hide a list.
         let mut fields = Vec::new();
         for member in root {
             match member.value.json {
                 Json::Object(result) if member.name == "result" => fields.extend(result),
+                _ if member.name == "result" => {
+                    self.report(Some(member.value.position), Reason::WrongType);
+                }
                 _ => fields.push(member),
             }
         }
@@ -137,6 +149,7 @@ impl Source<'_> {
                         }
                     }
                 }
+                ("tools", _) => self.report(Some(field.value.position), Reason::WrongType),
                 // Only `null` says that no page follows.
                 ("nextCursor", json) if json != Json::Null => {
                     self.report(Some(field.value.position), Reason::CutShort);
@@ -430,16 +443,20 @@ mod tests {
 
     #[test]
     fn a_path_that_is_not_a_file_makes_the_scan_incomplete() {
-        let model = read_tools_list("demo", Path::new("tests/collector"));
+        let path = Path::new("tests/collector");
+
+        let model = read_tools_list("demo", path);
 
         assert_eq!(model.servers, no_definitions());
-        assert!(matches!(
-            model.incomplete.as_slice(),
+        // The same words on every system: Windows itself calls this "permission denied".
+        assert_eq!(
+            model.incomplete,
             [Incomplete {
-                reason: Reason::Unreadable(_),
-                ..
+                path: path.to_path_buf(),
+                position: None,
+                reason: Reason::Unreadable("is a directory".to_string()),
             }]
-        ));
+        );
     }
 
     #[test]
@@ -536,7 +553,6 @@ mod tests {
             "// only a comment\n",
             "[]",
             "{}",
-            r#"{"tools": {"name": "a"}}"#,
             r#"{"jsonrpc": "2.0", "id": 1, "error": {"code": -32601, "message": "Method not found"}}"#,
         ] {
             let model = collect(text);
@@ -548,6 +564,42 @@ mod tests {
                 "{text}"
             );
         }
+    }
+
+    #[test]
+    fn a_tools_member_that_is_not_an_array_is_reported() {
+        let model = collect(r#"{"tools": {"name": "a"}}"#);
+
+        assert_eq!(model.servers, no_definitions());
+        assert_eq!(
+            model.incomplete,
+            [
+                incomplete(Some(at(1, 11)), Reason::WrongType),
+                incomplete(None, Reason::NoTools),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_tools_member_that_is_not_an_array_cannot_hide_behind_one_that_is() {
+        let model = collect(r#"{"tools": {"name": "a"}, "result": {"tools": []}}"#);
+
+        assert_eq!(tools(&model), []);
+        assert_eq!(
+            model.incomplete,
+            [incomplete(Some(at(1, 11)), Reason::WrongType)]
+        );
+    }
+
+    #[test]
+    fn a_result_that_is_not_an_object_is_reported() {
+        let model = collect(r#"{"tools": [], "result": [{"tools": [{"name": "a"}]}]}"#);
+
+        assert_eq!(tools(&model), []);
+        assert_eq!(
+            model.incomplete,
+            [incomplete(Some(at(1, 25)), Reason::WrongType)]
+        );
     }
 
     #[test]

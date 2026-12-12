@@ -86,8 +86,8 @@ pub struct Incomplete {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Reason {
-    /// The file could not be read. The text is the kind of failure, in words that are the
-    /// same on every operating system.
+    /// The file could not be read. The text is the kind of failure as Rust names it, such as
+    /// `entity not found`, not the operating system's message.
     Unreadable(String),
     /// The file is not JSON, even with comments and trailing commas allowed. The text is
     /// the parser's message.
@@ -99,6 +99,9 @@ pub enum Reason {
     TooDeep,
     /// The file has no `tools` array where a `tools/list` response keeps one.
     NoTools,
+    /// A `tools` member is not an array, or a `result` member is not an object, so what it
+    /// holds is not in the model.
+    WrongType,
     /// An entry of `tools` is not an object, and is not in the model.
     NotATool,
     /// The response carries a `nextCursor`: the list goes on in a page the file does not hold.
