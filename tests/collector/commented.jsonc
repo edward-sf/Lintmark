@@ -1,0 +1,20 @@
+// A saved tools/list response, with the comments and trailing commas a person adds by hand.
+{
+  "tools": [
+    {
+      "name": "read_note", // a line comment after a member
+      "description": "Reads one note by its id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "id": { "type": "string", "maxLength": 64 } },
+        "required": ["id",],
+      },
+    },
+    /* a block comment between two tools */
+    {
+      "name": "list_notes",
+      "description": "Lists the ids of all notes.",
+      "inputSchema": { "type": "object" },
+    },
+  ],
+}
