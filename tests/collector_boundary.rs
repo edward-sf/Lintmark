@@ -5,13 +5,13 @@
 use std::{fs, path::Path};
 
 /// `std::fs`, its file types, and the methods of `Path` that ask the file system a question.
-const FILE_APIS: [&str; 13] = [
+/// `metadata` is left out: R008 is about a tool's metadata, and `std::fs::metadata` has `fs`.
+const FILE_APIS: [&str; 12] = [
     "fs",
     "File",
     "OpenOptions",
     "read_dir",
     "read_link",
-    "metadata",
     "symlink_metadata",
     "canonicalize",
     "exists",
