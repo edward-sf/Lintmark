@@ -529,5 +529,12 @@
       "tools": "clean/mail/tools.json",
       "config": "clean/mail/.mcp.json"
     }
+  ],
+  "reporting": [
+    {
+      "name": "terminal-escapes",
+      "tools": "reporting/terminal-escapes/tools.json",
+      "holds": "Descriptions and one tool name that try to act on the place a report is written: terminal escape sequences that clear the screen, erase lines, hide text, set the window title and write to the clipboard; GitHub Actions log commands in both forms, `::name::` at the start of a line and `##[name]` anywhere in one; bidi, zero-width and tag characters; and a quote that tries to close the report's own quotes and forge its lines."
+    }
   ]
 }

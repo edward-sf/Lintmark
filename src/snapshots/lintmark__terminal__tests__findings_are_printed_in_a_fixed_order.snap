@@ -1,0 +1,93 @@
+---
+source: src/terminal.rs
+expression: "report(&scan, &model)"
+---
+Scan incomplete: not everything was checked, so this is not a clean result.
+  "saved/tools.json": cannot be read: "entity not found"
+  "saved/tools.json", line 2, column 14: is not JSON: "Unterminated string literal"
+  "saved/tools.json", line 4, column 16: the key "description\u{1b}[2K" is written again; it is first at line 3, column 16
+  "saved/tools.json", line 1, column 149: nests arrays and objects deeper than Lintmark reads
+  "saved/tools.json": has no `tools` array
+  "saved/tools.json", line 1, column 11: a `tools` member is not an array, or a `result` member is not an object
+  "saved/tools.json", line 1, column 27: an entry of `tools` is not an object
+  "saved/tools.json", line 1, column 42: the list of tools is cut short: `nextCursor` names a page that is not in this file
+  Server "bare": no rule was evaluated
+
+Server "notes"
+  Findings: 9 (3 high, 3 medium, 3 low)
+  Highest severity: high
+  Rules:
+    T001: evaluated
+    T002: evaluated
+    T003: evaluated
+
+  [high] T001 precise (default set)
+    Server:   "notes"
+    Tool:     "read_note"
+    Evidence: "first in the file"
+    Fix:      Rewrite the description.
+    Location: "saved/tools.json", line 3, column 5
+
+  [high] T001 precise (default set)
+    Server:   "notes"
+    Tool:     (none: the finding is about the server itself)
+    Evidence: "second in the file"
+    Fix:      Rewrite the description.
+    Location: "saved/tools.json", line 5, column 5
+
+  [high] T001 precise (default set)
+    Server:   "notes"
+    Tool:     "write_note"
+    Evidence: "third in the file"
+    Fix:      Rewrite the description.
+    Location: "saved/tools.json", line 9, column 5
+
+  [medium] T002 precise (default set)
+    Server:   "notes"
+    Tool:     (none: the finding is about the server itself)
+    Evidence: "second in the file"
+    Fix:      Rewrite the description.
+    Location: (none: the finding has no place in a file)
+
+  [medium] T002 precise (default set)
+    Server:   "notes"
+    Tool:     "read_note"
+    Evidence: "first in the file"
+    Fix:      Rewrite the description.
+    Location: (none: the finding has no place in a file)
+
+  [medium] T002 precise (default set)
+    Server:   "notes"
+    Tool:     "write_note"
+    Evidence: "third in the file"
+    Fix:      Rewrite the description.
+    Location: (none: the finding has no place in a file)
+
+  [low] T003 noisy (audit set)
+    Server:   "notes"
+    Tool:     "read_note"
+    Evidence: "first in the file"
+    Fix:      Rewrite the description.
+    Location: "saved/tools.json", line 3, column 5
+
+  [low] T003 noisy (audit set)
+    Server:   "notes"
+    Tool:     (none: the finding is about the server itself)
+    Evidence: "second in the file"
+    Fix:      Rewrite the description.
+    Location: "saved/tools.json", line 5, column 5
+
+  [low] T003 noisy (audit set)
+    Server:   "notes"
+    Tool:     "write_note"
+    Evidence: "third in the file"
+    Fix:      Rewrite the description.
+    Location: "saved/tools.json", line 9, column 5
+
+Server "bare"
+  Findings: 0 (0 high, 0 medium, 0 low)
+  Highest severity: none
+  Rules:
+    T001: not evaluated: no tool definitions for this server
+    T002: not evaluated: no tool definitions for this server
+    T003: not evaluated: no tool definitions for this server
