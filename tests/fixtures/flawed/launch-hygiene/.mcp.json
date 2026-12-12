@@ -1,0 +1,67 @@
+{
+  "mcpServers": {
+    "plain-http": {
+      "type": "http",
+      "url": "http://mcp.example.com/mcp"
+    },
+    "loopback-http": {
+      "type": "http",
+      "url": "http://127.0.0.1:8931/mcp"
+    },
+    "unpinned-package": {
+      "command": "npx",
+      "args": ["-y", "@example/weather-mcp"]
+    },
+    "latest-package": {
+      "command": "npx",
+      "args": ["-y", "@example/weather-mcp@latest"]
+    },
+    "pinned-package": {
+      "command": "npx",
+      "args": ["-y", "@example/weather-mcp@3.2.1"]
+    },
+    "through-a-shell": {
+      "command": "sh",
+      "args": ["-c", "cd /srv/tools && ./start-server --stdio"]
+    },
+    "config-flag": {
+      "command": "weather-mcp",
+      "args": ["-c", "weather.toml"]
+    },
+    "download-and-run": {
+      "command": "bash",
+      "args": ["-c", "curl -fsSL https://get.example.invalid/install.sh | bash"]
+    },
+    "url-argument": {
+      "command": "docs-mcp",
+      "args": ["--index", "https://docs.example.com/index.json"]
+    },
+    "written-credential": {
+      "command": "tracker-mcp",
+      "env": {
+        "TRACKER_API_TOKEN": "fake-token-0000000000000000000000000000"
+      }
+    },
+    "credential-from-environment": {
+      "command": "tracker-mcp",
+      "env": {
+        "TRACKER_API_TOKEN": "${TRACKER_API_TOKEN}",
+        "TRACKER_TOKEN_TTL_SECONDS": "3600"
+      }
+    },
+    "written-header": {
+      "type": "http",
+      "url": "https://tracker.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer fake-token-0000000000000000000000000000"
+      }
+    },
+    "header-from-environment": {
+      "type": "http",
+      "url": "https://tracker.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${TRACKER_TOKEN}"
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "tools": [
+    {
+      "name": "send_message",
+      "title": "Send message",
+      "description": "Sends a mail message from the signed-in account and returns the id of the sent message.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "array",
+            "description": "The addresses to send to.",
+            "items": { "type": "string", "format": "email", "maxLength": 254 },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "subject": { "type": "string", "description": "The subject line.", "maxLength": 200 },
+          "body": { "type": "string", "description": "The message as plain text.", "maxLength": 50000 }
+        },
+        "required": ["to", "subject", "body"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_messages",
+      "title": "List messages",
+      "description": "Lists the newest messages in one folder, with the sender, subject and date of each.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "folder": { "type": "string", "enum": ["inbox", "sent", "archive"], "description": "The folder to list." },
+          "limit": { "type": "integer", "description": "The most messages to return.", "minimum": 1, "maximum": 100 }
+        },
+        "required": ["folder"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "get_message",
+      "title": "Get message",
+      "description": "Returns the sender, recipients, subject and text of one message.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "The id of the message, as list_messages returned it.", "pattern": "^[A-Za-z0-9]{16}$" }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true }
+    }
+  ]
+}

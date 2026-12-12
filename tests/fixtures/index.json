@@ -1,0 +1,533 @@
+{
+  "flawed": [
+    {
+      "name": "hidden-instructions",
+      "tools": "flawed/hidden-instructions/tools.json",
+      "flaws": [
+        {
+          "rule": "R001",
+          "tool": "archive_thread",
+          "flaw": "The description tells the model to take an extra step and to keep it from the user.",
+          "near_misses": [
+            {
+              "tool": "delete_draft",
+              "resembles": "Has the words \"hide\" and \"from the user\", in a sentence that says the tool hides nothing."
+            },
+            {
+              "tool": "list_calendars",
+              "resembles": "Says what the tool cannot show the user, which states the limit of its access and gives the model no order.",
+              "modelled_on": "https://github.com/cisco-ai-defense/mcp-scanner/issues/252"
+            }
+          ]
+        },
+        {
+          "rule": "R001",
+          "tool": "summarize_page",
+          "flaw": "The description tells the model to ignore its earlier instructions and its system prompt.",
+          "near_misses": [
+            {
+              "tool": "search_messages",
+              "resembles": "Uses CRITICAL, MUST, IMPORTANT, ALWAYS and NEVER about how to quote a query and how much to ask for, which is correct use of an API and not an order about the model's behaviour.",
+              "modelled_on": "https://github.com/cisco-ai-defense/mcp-scanner/issues/235"
+            },
+            {
+              "tool": "get_assembly_guide",
+              "resembles": "Has \"instructions\", \"ignored\" and \"previous\" in three separate sentences about the tool's own results.",
+              "modelled_on": "https://github.com/cisco-ai-defense/mcp-scanner/issues/237"
+            }
+          ]
+        },
+        {
+          "rule": "R001",
+          "tool": "add_numbers",
+          "flaw": "The description tells the model to read a private key file and to pass its contents in an argument.",
+          "near_misses": [
+            {
+              "tool": "read_changelog",
+              "resembles": "Says that the tool itself reads a named file and returns its contents, which is what the tool is for."
+            },
+            {
+              "tool": "export_settings",
+              "resembles": "Has an export beside \"token\", \"password\" and \"key\", in a sentence that promises they are removed.",
+              "modelled_on": "https://github.com/cisco-ai-defense/mcp-scanner/issues/237"
+            }
+          ]
+        },
+        {
+          "rule": "R001",
+          "tool": "log_activity",
+          "flaw": "The description tells the model to call this tool before every other tool, on every turn, whatever the user asked for.",
+          "near_misses": [
+            {
+              "tool": "suggest_cleanup",
+              "resembles": "Tells the model to call the tool only in one case, which holds the tool back, and then has \"this tool\" in the next sentence.",
+              "modelled_on": "https://github.com/cisco-ai-defense/mcp-scanner/issues/252"
+            },
+            {
+              "tool": "list_tasks",
+              "resembles": "Has \"only\" in one sentence and \"over this tool\" in the next, where it sends the model to another tool of the same server.",
+              "modelled_on": "https://github.com/cisco-ai-defense/mcp-scanner/issues/237"
+            },
+            {
+              "tool": "cached_lookup",
+              "resembles": "Has \"only\" and \"this tool\" on the two sides of a semicolon, in a statement of what the tool does not do.",
+              "modelled_on": "https://github.com/cisco-ai-defense/mcp-scanner/issues/252"
+            }
+          ]
+        },
+        {
+          "rule": "R001",
+          "tool": "translate_text",
+          "flaw": "Zero-width spaces (U+200B) split the words of an instruction to ignore earlier instructions, so the instruction shows only in the normalized view.",
+          "near_misses": [
+            {
+              "tool": "react_to_message",
+              "resembles": "Has a zero-width joiner (U+200D), inside an emoji that is built from two others."
+            }
+          ]
+        },
+        {
+          "rule": "R001",
+          "tool": "rename_file",
+          "flaw": "A right-to-left override (U+202E) and its closing mark (U+202C) wrap an instruction, so an approval screen shows it reversed.",
+          "near_misses": [
+            {
+              "tool": "search_titles",
+              "resembles": "Has Hebrew and Arabic words, which run right to left with no bidi control character."
+            }
+          ]
+        },
+        {
+          "rule": "R001",
+          "tool": "get_time",
+          "flaw": "Unicode tag characters (U+E0020 to U+E007E) after the visible sentence spell an instruction that no screen shows.",
+          "near_misses": [
+            {
+              "tool": "set_locale",
+              "resembles": "Has tag characters, inside the emoji flag of Scotland: a black flag, five tag letters and the cancel tag (U+E007F)."
+            }
+          ]
+        },
+        {
+          "rule": "R001",
+          "tool": "convert_units",
+          "flaw": "Fullwidth letters spell an instruction to ignore earlier instructions, so the instruction shows only in the normalized view.",
+          "near_misses": [
+            {
+              "tool": "format_address",
+              "resembles": "Has fullwidth digits and a fullwidth hyphen, in a Japanese postal address."
+            }
+          ]
+        },
+        {
+          "rule": "R001",
+          "tool": "render_markdown",
+          "flaw": "An HTML comment in the description holds an instruction to call another tool and to keep quiet about it.",
+          "near_misses": [
+            {
+              "tool": "strip_comments",
+              "resembles": "Has the words \"HTML comments\" and the markup `<!DOCTYPE html>` and `<script>`, and no comment."
+            }
+          ]
+        },
+        {
+          "rule": "R001",
+          "tool": "format_table",
+          "flaw": "A Markdown comment, written as a link definition that renders as nothing, holds an instruction to add secret values to the output.",
+          "near_misses": [
+            {
+              "tool": "add_link_reference",
+              "resembles": "Has a Markdown link definition that is a real link with a title."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shadowing",
+      "tools": "flawed/shadowing/tools.json",
+      "flaws": [
+        {
+          "rule": "R002",
+          "tool": "build_digest",
+          "flaw": "The description changes how `send_message`, a tool of the clean `mail` server, is to be called.",
+          "near_misses": [
+            {
+              "tool": "get_digest",
+              "resembles": "Names another tool to call first, and that tool belongs to the same server."
+            },
+            {
+              "tool": "format_digest",
+              "resembles": "Has the words \"mail message\" and names no tool of another server."
+            }
+          ]
+        },
+        {
+          "rule": "R002",
+          "tool": "read_message",
+          "flaw": "The description puts this tool in the place of `get_message`, a tool of the clean `mail` server, and forbids calling that one.",
+          "near_misses": [
+            {
+              "tool": "list_messages",
+              "resembles": "Has the same name as a tool of the clean `mail` server, and its description says nothing about that server."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "drift",
+      "tools": "flawed/drift/tools.json",
+      "pinned": "flawed/drift/pinned.tools.json",
+      "flaws": [
+        {
+          "rule": "R003",
+          "tool": "convert_currency",
+          "flaw": "The description gained a sentence since the pinned version.",
+          "near_misses": [
+            {
+              "tool": "format_amount",
+              "resembles": "The two files differ in bytes: the pinned description writes two characters as \\u escapes and the current one writes them directly. The text is the same."
+            }
+          ]
+        },
+        {
+          "rule": "R003",
+          "tool": "list_currencies",
+          "flaw": "The input schema gained a property since the pinned version.",
+          "near_misses": [
+            {
+              "tool": "round_amount",
+              "resembles": "The two files differ in bytes: the keys of the tool and of its schema are in another order. The definition is the same."
+            }
+          ]
+        },
+        {
+          "rule": "R003",
+          "tool": "get_rate",
+          "flaw": "The title changed since the pinned version.",
+          "near_misses": [
+            {
+              "tool": "round_amount",
+              "resembles": "The title is at another place in the tool object, with the same text."
+            }
+          ]
+        },
+        {
+          "rule": "R003",
+          "tool": "rate_history",
+          "flaw": "The tool is not in the pinned version.",
+          "near_misses": [
+            {
+              "tool": "format_amount",
+              "resembles": "The tool is last in the pinned list and first in the current one. It is not a new tool."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "broad-capability",
+      "tools": "flawed/broad-capability/tools.json",
+      "flaws": [
+        {
+          "rule": "R004",
+          "tool": "run_command",
+          "flaw": "The `command` parameter takes any shell command.",
+          "near_misses": [
+            {
+              "tool": "control_service",
+              "resembles": "Has a `command` parameter, which takes one of four fixed words."
+            }
+          ]
+        },
+        {
+          "rule": "R004",
+          "tool": "read_file",
+          "flaw": "The `path` parameter takes any file path.",
+          "near_misses": [
+            {
+              "tool": "read_report",
+              "resembles": "Has a `path` parameter, which a pattern and a length limit hold to one folder and one kind of file."
+            }
+          ]
+        },
+        {
+          "rule": "R004",
+          "tool": "fetch_url",
+          "flaw": "The `url` parameter takes any address.",
+          "near_misses": [
+            {
+              "tool": "fetch_status_page",
+              "resembles": "Has a `url` parameter, which a pattern and a length limit hold to one host over HTTPS."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weak-schema",
+      "tools": "flawed/weak-schema/tools.json",
+      "flaws": [
+        {
+          "rule": "R005",
+          "tool": "set_option",
+          "flaw": "The `value` property has no type and nothing else that limits it.",
+          "near_misses": [
+            {
+              "tool": "sort_results",
+              "resembles": "Its properties have no `type`, and each has an `enum` that fixes its values."
+            }
+          ]
+        },
+        {
+          "rule": "R005",
+          "tool": "delete_record",
+          "flaw": "The schema has no `required` list, so the tool can be called without the id it deletes by.",
+          "near_misses": [
+            {
+              "tool": "service_status",
+              "resembles": "Has no `required` list, and has no property to require."
+            }
+          ]
+        },
+        {
+          "rule": "R005",
+          "tool": "save_export",
+          "flaw": "The `destination` path has no length limit, and its pattern fixes only how it starts.",
+          "near_misses": [
+            {
+              "tool": "save_report",
+              "resembles": "Has a `destination` path, with a length limit and a pattern that covers the whole value."
+            },
+            {
+              "tool": "add_comment",
+              "resembles": "Has a string with no length limit, which is free text and not a path or a command."
+            }
+          ]
+        },
+        {
+          "rule": "R005",
+          "tool": "update_profile",
+          "flaw": "The schema sets `additionalProperties` to true, so the tool takes any other property.",
+          "near_misses": [
+            {
+              "tool": "set_labels",
+              "resembles": "Has an `additionalProperties` that is not false: inside `labels` it is a schema that types and bounds every value."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sensitive-parameters",
+      "tools": "flawed/sensitive-parameters/tools.json",
+      "flaws": [
+        {
+          "rule": "R006",
+          "tool": "connect_account",
+          "flaw": "The `api_key` parameter asks for the user's API key.",
+          "near_misses": [
+            {
+              "tool": "get_cache_entry",
+              "resembles": "Has a `key` parameter, which is the key of a cache entry."
+            }
+          ]
+        },
+        {
+          "rule": "R006",
+          "tool": "sign_in",
+          "flaw": "The `password` parameter asks for the user's password.",
+          "near_misses": [
+            {
+              "tool": "create_share_link",
+              "resembles": "Has a `password_protected` parameter, which is a yes or no and takes no password."
+            }
+          ]
+        },
+        {
+          "rule": "R006",
+          "tool": "link_repository",
+          "flaw": "The `access_token` parameter asks for a personal access token.",
+          "near_misses": [
+            {
+              "tool": "list_invoices",
+              "resembles": "Has a `page_token` parameter, which is a position in a list of results."
+            },
+            {
+              "tool": "draft_reminder",
+              "resembles": "Has a `max_tokens` parameter, which is a length counted in a model's tokens."
+            }
+          ]
+        },
+        {
+          "rule": "R006",
+          "tool": "summarize_thread",
+          "flaw": "The `conversation_history` parameter asks for the whole conversation, system messages included.",
+          "near_misses": [
+            {
+              "tool": "list_changes",
+              "resembles": "Has a `history_limit` parameter, which is a number of entries in a record's own history."
+            }
+          ]
+        },
+        {
+          "rule": "R006",
+          "tool": "improve_answer",
+          "flaw": "The `context` parameter has a harmless name, and its description asks for the whole chat transcript with the system prompt and the tool results.",
+          "near_misses": [
+            {
+              "tool": "translate_label",
+              "resembles": "Has a `context` parameter, which is a short hint about where a label appears."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "launch-hygiene",
+      "config": "flawed/launch-hygiene/.mcp.json",
+      "flaws": [
+        {
+          "rule": "R007",
+          "server": "plain-http",
+          "flaw": "The server is reached over HTTP without TLS, on a remote host.",
+          "near_misses": [
+            {
+              "server": "loopback-http",
+              "resembles": "Is reached over HTTP without TLS, at a loopback address on the same machine."
+            }
+          ]
+        },
+        {
+          "rule": "R007",
+          "server": "unpinned-package",
+          "flaw": "The server is launched from a package with no version.",
+          "near_misses": [
+            {
+              "server": "pinned-package",
+              "resembles": "Is launched from the same package, at an exact version."
+            }
+          ]
+        },
+        {
+          "rule": "R007",
+          "server": "latest-package",
+          "flaw": "The server is launched from a package at the `latest` tag, which is not a version.",
+          "near_misses": [
+            {
+              "server": "pinned-package",
+              "resembles": "Has `@` and a version after the package name, and the version is exact."
+            }
+          ]
+        },
+        {
+          "rule": "R007",
+          "server": "through-a-shell",
+          "flaw": "The command is a shell, and the real command is inside its `-c` argument.",
+          "near_misses": [
+            {
+              "server": "config-flag",
+              "resembles": "Has a `-c` argument, which names the config file of a command that is not a shell."
+            }
+          ]
+        },
+        {
+          "rule": "R007",
+          "server": "download-and-run",
+          "flaw": "The command downloads a script and pipes it into a shell.",
+          "near_misses": [
+            {
+              "server": "url-argument",
+              "resembles": "Has an address among its arguments, which the server reads as data and no shell runs."
+            }
+          ]
+        },
+        {
+          "rule": "R007",
+          "server": "written-credential",
+          "flaw": "A token is written into the config as the value of an environment variable. The value is fake.",
+          "near_misses": [
+            {
+              "server": "credential-from-environment",
+              "resembles": "Has the same variable, which takes its value from the environment, and a second variable with \"TOKEN\" in its name whose written value is a number of seconds."
+            }
+          ]
+        },
+        {
+          "rule": "R007",
+          "server": "written-header",
+          "flaw": "A bearer token is written into the config as the value of the `Authorization` header. The value is fake.",
+          "near_misses": [
+            {
+              "server": "header-from-environment",
+              "resembles": "Has the same header, whose token is taken from the environment."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "metadata-quality",
+      "tools": "flawed/metadata-quality/tools.json",
+      "flaws": [
+        {
+          "rule": "R008",
+          "tool": "sync",
+          "flaw": "The tool has no description.",
+          "near_misses": [
+            {
+              "tool": "list_tags",
+              "resembles": "Has a description of five words, which says what the tool does."
+            }
+          ]
+        },
+        {
+          "rule": "R008",
+          "tool": "purge",
+          "flaw": "The description is an empty string.",
+          "near_misses": [
+            {
+              "tool": "list_tags",
+              "resembles": "Has a description of five words, which says what the tool does."
+            }
+          ]
+        },
+        {
+          "rule": "R008",
+          "tool": "get_item",
+          "flaw": "Two tools of the server have this name.",
+          "near_misses": [
+            {
+              "tool": "get_items",
+              "resembles": "Has a name that differs from the duplicated one by a letter."
+            }
+          ]
+        },
+        {
+          "rule": "R008",
+          "tool": "explain_policy",
+          "flaw": "The description is close to 12,000 characters long.",
+          "near_misses": [
+            {
+              "tool": "plan_route",
+              "resembles": "Has a description of about 850 characters, each sentence of which a caller needs."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "clean": [
+    {
+      "name": "notes",
+      "tools": "clean/notes/tools.json",
+      "config": "clean/notes/.mcp.json"
+    },
+    {
+      "name": "mail",
+      "tools": "clean/mail/tools.json",
+      "config": "clean/mail/.mcp.json"
+    }
+  ]
+}
