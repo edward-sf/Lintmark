@@ -1,44 +1,56 @@
-<!-- scaffold:template-readme -->
-# Scaffold
+# Lintmark
 
-Scaffold is a GitHub template repository for starting a software project from a clear, well-founded direction. In a repository made from it, an AI coding agent runs a first session that turns your brief idea into a researched stack decision, a roadmap to `v1.0.0` and the project's documents, carried by one docs pull request for you to review and merge, and that sets up the repository on GitHub before opening the pull request, with issues mirroring the roadmap, branch protection and security scanning.
+An MCP security linter: it checks the tool definitions of MCP servers before those servers are put in front of an agent.
 
-> **Status:** rehearsed against a fake GitHub, and not yet run against live GitHub.
+> **Status:** pre-release. `v0.1.0` is in progress, there is no code yet, and none of the capabilities below is available. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
-## Use it
+## Why Lintmark?
 
-1. Create a repository from this template: **Use this template → Create a new repository**.
-2. Optionally, replace this README with a short brief: what you want to build, for whom, and anything you have already decided. A few lines are enough.
-3. Open an agent session in the new repository and state your idea, such as "I want to make a habit tracking app", or say "run the first session".
+Agents treat a tool's description as trusted instructions, and nothing checks that text before it reaches the model. A server can hide instructions in a description, take a raw shell command as a parameter, or change a tool after a user approved it, and the person who approved it is never told.
 
-The agent finds its instructions through `AGENTS.md`. It asks only what your brief leaves open, then waits for you at four points: to confirm its playback of your brief, to approve the direction (Gate 1), to approve the roadmap (Gate 2), and, at the end, until you say you are satisfied with the pull request, before it removes Scaffold's own files and hands the pull request to you to merge. Approving the roadmap (Gate 2) is what authorises the agent to create the issues and change the repository's settings, and issues cannot be deleted through the API, so any made from a roadmap you later change stay for you to close. The agent hands you any step its credential is refused, with the command to run or the settings page to visit.
+Lintmark is for the people who approve, publish or run MCP servers: security and platform engineers reviewing a server, server authors checking each release, and teams that need to know when an approved server has changed. It uses fixed rules that run on the user's own machine or CI runner, with no key and no network.
 
-## What the first session delivers
+## Architecture
 
-The full list, with how each item is checked, is in [`scaffold/DELIVERABLES.md`](scaffold/DELIVERABLES.md). In short:
+```mermaid
+flowchart LR
+    Config["Config file"] --> Collector
+    Manifest["Saved tools/list"] --> Collector
+    Lock[("lintmark.lock")] --> Collector
+    Live["Live server"] -. "only when asked" .-> Collector
+    Collector --> Model["Normalized model"]
+    Model --> Engine["Rule engine"]
+    Engine --> Reporters["Reporters"]
+    Reporters --> Out["Terminal, JSON, SARIF<br/>and an exit code"]
+```
 
-- a product specification, `docs/PRODUCT.md`;
-- a stack decision, `docs/adr/0001-<slug>.md`, made by comparing your idea with real projects in its domain;
-- a roadmap, `docs/ROADMAP.md`, with a `v1.0.0` milestone, one epic per phase and sub-issues on GitHub, starting with the code scaffold;
-- a product README, `AGENTS.md` with its Claude Code and Copilot entry points, `CONTRIBUTING.md`, `SECURITY.md`, a license, and issue and pull request templates;
-- workflows that check pull request conventions, scan for secrets and run CodeQL, and Dependabot for GitHub Actions;
-- a `Protect main` ruleset; merge settings that squash with the pull request title, allow no merge commits and delete merged branches; and GitHub's security features, wherever GitHub offers them to the repository;
-- one docs pull request carrying the files above, opened after the GitHub setup, with a readiness report that covers both.
+Lintmark is one binary with a one-way pipeline. Only the collector reads files, starts processes or opens connections; the rule engine and the reporters see only the model it builds. The components and the data model are in [docs/PRODUCT.md](docs/PRODUCT.md).
 
-The session ends by removing Scaffold's own files, so none of them reach `main` when you merge.
+## Core Capabilities (`v1.0.0` Scope)
 
-## Requirements
+None of these exists yet. This is what `v1.0.0` will do.
 
-- An AI coding agent that can run commands in the repository, and open web pages for the research.
-- The GitHub CLI, `gh`, signed in with write access to the repository. The repository's default branch is `main` and its issues are turned on; the agent checks both first.
-- Python 3.11 or later, for the setup tool, which uses only the standard library.
-- A public repository, for every protection. On the GitHub Free plan, GitHub offers rulesets, secret scanning with push protection, and code scanning only to public repositories, and it offers private vulnerability reporting only to public repositories on any plan. In a private repository, the first session records each feature GitHub declines as not available, and `SECURITY.md` states each gap and what covers it.
+- **Eight rules with stable ids:** hidden instructions, cross-tool shadowing, definition drift, over-broad capability, weak input schemas, sensitive parameters, launch and transport hygiene, and metadata quality.
+- **Static by default:** a scan of a config, a saved `tools/list` response or a pin file will start no process and open no connection. A live scan of a server will happen only when asked for.
+- **A pin file:** `lintmark.lock` will record each approved tool's whole definition in the repository. A re-pin will be reviewed as a diff, and a scan will say which field of which tool changed.
+- **Two sets of checks:** a default set that a build can fail on, holding only checks measured to be wrong fewer than one time in ten on real servers, and an audit set for reviewing one untrusted server by hand.
+- **Three outputs:** a terminal report, JSON, and SARIF 2.1.0 for GitHub code scanning. Every report will say which rules ran and which did not.
+- **A CI contract:** `--fail-on <severity>` will set the exit code, and an incomplete scan will have a code of its own, so that a scan that did not run is never read as clean.
+- **A GitHub Action** that will run a chosen version, upload the SARIF file and then fail the job.
+- **A documentation page for every rule,** with the measured false-positive rate of each of its checks.
 
-## What it will not do
+## Tech Stack
 
-- Write product code, build files or language CI. They come with the first sub-issue of `v0.1.0`, once the stack is decided.
-- Merge or approve the pull request. You review it and merge it.
+Rust, as one binary with the rules compiled in. `rmcp` on `tokio` will collect from live servers, behind a Cargo feature; `jsonc-parser` will read input files; `regex` and `unicode-normalization` will analyse text; `clap` will provide the command line; `serde` will write JSON and SARIF. Releases will be built with `cargo-dist` and published to GitHub Releases and crates.io. The reasons are in [ADR-0001](docs/adr/0001-rust-single-binary-linter.md).
 
-## Working on Scaffold itself
+## Documentation
 
-Read [`scaffold/dev/README.md`](scaffold/dev/README.md). The `scaffold/dev/` directory is removed at the start of every first session.
+- [Product specification](docs/PRODUCT.md)
+- [Roadmap to `v1.0.0`](docs/ROADMAP.md)
+- [Stack decision, ADR-0001](docs/adr/0001-rust-single-binary-linter.md)
+- [Agent guide](AGENTS.md)
+- [Contributing](CONTRIBUTING.md) and [security policy](SECURITY.md)
+
+## License
+
+Licensed under either of the [Apache License, Version 2.0](LICENSE.Apache-2.0) or the [MIT license](LICENSE.MIT), at your option (`MIT OR Apache-2.0`). See [LICENSE](LICENSE).

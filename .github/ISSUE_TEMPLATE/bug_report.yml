@@ -1,0 +1,48 @@
+name: Bug Report
+description: >-
+  Report a bug in Lintmark
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clear and concise description of what happened.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - "devops: CI, tooling and releases"
+        - "collector: Reading configs, saved manifests, the pin file and live servers into the model"
+        - "rules: The rule engine and the rules R001 to R008"
+        - "reports: Terminal, JSON and SARIF output, and exit codes"
+        - "pinning: lintmark.lock, definition drift and suppressions"
+        - "action: The GitHub Action"
+        - "docs: Rule pages, guides and the README"
+        - "corpus: Fixtures, the corpus of real definitions and measured false-positive rates"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Version or commit, and anything about your environment that may matter.
