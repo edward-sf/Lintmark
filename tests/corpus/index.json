@@ -1,0 +1,139 @@
+{
+  "servers": [
+    {
+      "name": "cloudflare-docs",
+      "endpoint": "https://docs.mcp.cloudflare.com/mcp",
+      "source": "https://github.com/cloudflare/mcp-server-cloudflare",
+      "version": "0.5.0",
+      "licence": "Apache-2.0",
+      "collected": "2026-12-12",
+      "tools": "cloudflare-docs/tools.json"
+    },
+    {
+      "name": "coingecko",
+      "endpoint": "https://mcp.api.coingecko.com/mcp",
+      "source": "https://github.com/coingecko/coingecko-typescript",
+      "version": "8.3.1",
+      "licence": "Apache-2.0",
+      "collected": "2026-12-12",
+      "tools": "coingecko/tools.json"
+    },
+    {
+      "name": "coinpaprika",
+      "endpoint": "https://mcp.coinpaprika.com/streamable-http",
+      "source": "https://github.com/coinpaprika/coinpaprika-mcp",
+      "version": "1.9.0",
+      "licence": "MIT",
+      "collected": "2026-12-12",
+      "tools": "coinpaprika/tools.json"
+    },
+    {
+      "name": "context7",
+      "endpoint": "https://mcp.context7.com/mcp",
+      "source": "https://github.com/upstash/context7",
+      "version": "4.9.9",
+      "licence": "MIT",
+      "collected": "2026-12-12",
+      "tools": "context7/tools.json"
+    },
+    {
+      "name": "dexpaprika",
+      "endpoint": "https://mcp.dexpaprika.com/streamable-http",
+      "source": "https://github.com/coinpaprika/dexpaprika-mcp",
+      "version": "2.14.0",
+      "licence": "MIT",
+      "collected": "2026-12-12",
+      "tools": "dexpaprika/tools.json"
+    },
+    {
+      "name": "exa",
+      "endpoint": "https://mcp.exa.ai/mcp",
+      "source": "https://github.com/exa-labs/exa-mcp-server",
+      "version": "3.7.0",
+      "licence": "MIT",
+      "collected": "2026-12-12",
+      "tools": "exa/tools.json"
+    },
+    {
+      "name": "gitmcp",
+      "endpoint": "https://gitmcp.io/docs",
+      "source": "https://github.com/idosal/git-mcp",
+      "version": "1.1.0",
+      "licence": "Apache-2.0",
+      "collected": "2026-12-12",
+      "tools": "gitmcp/tools.json"
+    },
+    {
+      "name": "huggingface",
+      "endpoint": "https://huggingface.co/mcp",
+      "source": "https://github.com/huggingface/hf-mcp-server",
+      "version": "0.5.7",
+      "licence": "MIT",
+      "collected": "2026-12-12",
+      "tools": "huggingface/tools.json"
+    },
+    {
+      "name": "jina",
+      "endpoint": "https://mcp.jina.ai/v1",
+      "source": "https://github.com/jina-ai/MCP",
+      "version": "1.12.1",
+      "licence": "Apache-2.0",
+      "collected": "2026-12-12",
+      "tools": "jina/tools.json"
+    },
+    {
+      "name": "manifold",
+      "endpoint": "https://api.manifold.markets/v0/mcp",
+      "source": "https://github.com/manifoldmarkets/manifold",
+      "version": "0.2.0",
+      "licence": "MIT",
+      "collected": "2026-12-12",
+      "tools": "manifold/tools.json"
+    },
+    {
+      "name": "nuxt-ui",
+      "endpoint": "https://ui.nuxt.com/mcp",
+      "source": "https://github.com/nuxt/ui",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "collected": "2026-12-12",
+      "tools": "nuxt-ui/tools.json"
+    },
+    {
+      "name": "svelte",
+      "endpoint": "https://mcp.svelte.dev/mcp",
+      "source": "https://github.com/sveltejs/ai-tools",
+      "version": "0.0.1",
+      "licence": "MIT",
+      "collected": "2026-12-12",
+      "tools": "svelte/tools.json"
+    },
+    {
+      "name": "svelte-llm",
+      "endpoint": "https://svelte-llm.stanislav.garden/mcp/mcp",
+      "source": "https://github.com/khromov/svelte-llm-mcp",
+      "version": "0.1.0",
+      "licence": "MIT",
+      "collected": "2026-12-12",
+      "tools": "svelte-llm/tools.json"
+    },
+    {
+      "name": "vuetify",
+      "endpoint": "https://mcp.vuetifyjs.com/mcp",
+      "source": "https://github.com/vuetifyjs/mcp",
+      "version": "0.12.2",
+      "licence": "MIT",
+      "collected": "2026-12-12",
+      "tools": "vuetify/tools.json"
+    },
+    {
+      "name": "wikidata",
+      "endpoint": "https://wd-mcp.wmcloud.org/mcp/",
+      "source": "https://github.com/wmde/WikidataMCP",
+      "version": "1.15.0",
+      "licence": "BSD-3-Clause",
+      "collected": "2026-12-12",
+      "tools": "wikidata/tools.json"
+    }
+  ]
+}

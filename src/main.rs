@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 
 mod collector;
+#[cfg(test)]
+mod corpus;
 mod engine;
 mod model;
 // `expect` fails the lint check once every item is used, so this line cannot go stale.

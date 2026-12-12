@@ -37,4 +37,4 @@ Two rules need more than one file:
 - A zero-width, bidi or tag character is written as a JSON `\u` escape, never as the character itself, so that a reviewer sees it. An editor or a tool that decodes escapes when it saves a file breaks this, and the test says so.
 - `tests/fixture_index.rs` fails when a file here is not valid input, is not in `index.json`, or when a flaw has no near miss. A new fixture is added to the index in the same pull request.
 - A confirmed false-positive report becomes a near miss in the pull request that fixes it.
-- The corpus of real servers' definitions, which the false-positive rates are measured on, is a separate set and does not belong in this directory.
+- The corpus of real servers' definitions, which the false-positive rates are measured on, is a separate set in `tests/corpus/` and does not belong in this directory.

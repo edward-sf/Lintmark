@@ -1,0 +1,493 @@
+{
+  "tools": [
+    {
+      "name": "get-component-metadata",
+      "title": "Get Component Metadata",
+      "description": "Retrieves metadata for a Nuxt UI component including props, slots, and events. Props are compact by default, pass `full: true` to get the raw recursive prop schemas (very large). Use this over `get-component` when you need structured props, slots and events rather than prose documentation.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "componentName": {
+            "type": "string",
+            "description": "Component name. Accepts `Button`, `UButton`, `button` or `u-button`."
+          },
+          "full": {
+            "description": "Return raw metadata with recursive prop schemas (very large). Defaults to false (compact props)",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "componentName"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "filename": "get-component-metadata.ts",
+        "inputExamples": [
+          {
+            "componentName": "Button"
+          },
+          {
+            "componentName": "UTable"
+          },
+          {
+            "componentName": "Tabs",
+            "full": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "get-component",
+      "title": "Get Component",
+      "description": "Retrieves Nuxt UI component documentation and details. Use the `sections` parameter to fetch only specific parts of the documentation to reduce response size. Use `get-component-metadata` instead when you only need structured props, slots and events.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "componentName": {
+            "type": "string",
+            "description": "Component name. Accepts `Button`, `UButton`, `button` or `u-button`."
+          },
+          "sections": {
+            "description": "Specific sections to return: usage, examples, api, theme, changelog. If omitted, returns full documentation.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "usage",
+                "examples",
+                "api",
+                "theme",
+                "changelog"
+              ]
+            }
+          }
+        },
+        "required": [
+          "componentName"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "filename": "get-component.ts",
+        "inputExamples": [
+          {
+            "componentName": "Button",
+            "sections": [
+              "usage",
+              "api"
+            ]
+          },
+          {
+            "componentName": "UModal"
+          },
+          {
+            "componentName": "Table",
+            "sections": [
+              "examples"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "get-documentation-page",
+      "title": "Get Documentation Page",
+      "description": "Returns the Markdown content of one documentation page by its URL path, as found in the `path` field of `search-documentation`. Pass `headings` to return only the named h2 sections and reduce response size. The result is the Markdown string only, with no metadata. A path that names a section resolves to its first page. For a component, `get-component` returns the same content with metadata. Fails when no page exists at the path.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The path to the content page (e.g., /docs/components/button)"
+          },
+          "headings": {
+            "description": "Specific h2 heading titles to extract (e.g., [\"Usage\", \"API\"]). If omitted, returns full page.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "filename": "get-documentation-page.ts",
+        "inputExamples": [
+          {
+            "path": "/docs/components/button",
+            "headings": [
+              "Usage",
+              "API"
+            ]
+          },
+          {
+            "path": "/docs/getting-started/installation"
+          }
+        ]
+      }
+    },
+    {
+      "name": "get-example",
+      "title": "Get Example",
+      "description": "Retrieves the source code of a UI example. Returns the code as a string only, without metadata. Use `list-examples` to find the exact example name.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "exampleName": {
+            "type": "string",
+            "description": "The name of the example (PascalCase)"
+          }
+        },
+        "required": [
+          "exampleName"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "filename": "get-example.ts",
+        "inputExamples": [
+          {
+            "exampleName": "TabsExample"
+          },
+          {
+            "exampleName": "AccordionBodySlotExample"
+          }
+        ]
+      }
+    },
+    {
+      "name": "get-migration-guide",
+      "title": "Get Migration Guide",
+      "description": "Returns the full guide for migrating an application from the previous major version of Nuxt UI to this one, as Markdown with its title, description and URL. Takes no parameters and covers that single upgrade only. The page is large. To read part of it, call `get-documentation-page` with `/docs/getting-started/migration` and a `headings` list.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "filename": "get-migration-guide.ts"
+      }
+    },
+    {
+      "name": "get-template",
+      "title": "Get Template",
+      "description": "Retrieves a template by its title (case-insensitive): description, framework, features, and links to its live preview and GitHub repository. Does not include setup instructions or source code. Use `list-templates` to find the exact title.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "templateName": {
+            "type": "string",
+            "description": "The name of the template"
+          }
+        },
+        "required": [
+          "templateName"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "filename": "get-template.ts",
+        "inputExamples": [
+          {
+            "templateName": "Dashboard"
+          },
+          {
+            "templateName": "Landing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "list-examples",
+      "title": "List Examples",
+      "description": "Lists the names of all available UI examples. Returns names only, not code: pass a name to `get-example` to read its source.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "filename": "list-examples.ts"
+      }
+    },
+    {
+      "name": "list-templates",
+      "title": "List Templates",
+      "description": "Lists the Nuxt UI templates with their full records and a `total` count. Pass `framework` to keep only templates whose framework matches exactly, ignoring case. An unknown value returns an empty list. Use this to find a template and its exact title. `get-template` returns a single template by title.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "framework": {
+            "description": "Filter templates by framework (e.g., \"nuxt\", \"vue\")",
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "filename": "list-templates.ts",
+        "inputExamples": [
+          {
+            "framework": "nuxt"
+          },
+          {}
+        ]
+      }
+    },
+    {
+      "name": "search-components",
+      "title": "Search Components",
+      "description": "Search components by name, category, or intent. Matches alternate names from other ecosystems (e.g. \"segmented control\" finds FieldGroup, \"combobox\" finds InputMenu, \"dialog\" finds Modal). Results are ranked by relevance",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "category": {
+            "description": "Exact category: layout, form, element, navigation, data, overlay, dashboard, page, chat, content, editor, color-mode or i18n",
+            "type": "string"
+          },
+          "search": {
+            "description": "Search term to filter components by name, description, or intent (alternate names like \"segmented control\" are matched)",
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "filename": "search-components.ts",
+        "inputExamples": [
+          {
+            "category": "layout"
+          },
+          {
+            "search": "table"
+          },
+          {
+            "search": "segmented control"
+          },
+          {
+            "category": "form",
+            "search": "input"
+          }
+        ]
+      }
+    },
+    {
+      "name": "search-composables",
+      "title": "Search Composables",
+      "description": "Finds Nuxt UI composables such as `useToast` or `useOverlay`. `search` is a case-insensitive substring match on the name, title and description, checked against the whole string, so pass one keyword rather than a sentence. With no `search` it lists every composable. Returns name, title, description, path and URL for each match, sorted by name. It does not return usage or signatures. Read a result with `get-documentation-page` using its `path`.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "search": {
+            "description": "Single keyword, matched as a substring of the name, title or description",
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "filename": "search-composables.ts",
+        "inputExamples": [
+          {},
+          {
+            "search": "toast"
+          },
+          {
+            "search": "overlay"
+          }
+        ]
+      }
+    },
+    {
+      "name": "search-documentation",
+      "title": "Search Documentation",
+      "description": "Search documentation pages by title, description, or section. With no params, lists all pages.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "search": {
+            "description": "Search terms to filter pages by title, path or description. Every term has to match.",
+            "type": "string"
+          },
+          "section": {
+            "description": "Filter by documentation section (e.g., \"getting-started\", \"components\", \"composables\")",
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "filename": "search-documentation.ts",
+        "inputExamples": [
+          {},
+          {
+            "section": "getting-started"
+          },
+          {
+            "search": "installation"
+          },
+          {
+            "search": "color",
+            "section": "getting-started"
+          }
+        ]
+      }
+    },
+    {
+      "name": "search-icons",
+      "title": "Search Icons",
+      "description": "Searches one Iconify collection for icons matching a keyword. One collection is searched per call, `lucide` by default, so repeat the call to try another. Returns each match as a `name` in the `i-{prefix}-{name}` format used by Nuxt UI with a `preview` SVG URL, plus the total match count.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query (e.g., \"arrow\", \"home\", \"settings\")"
+          },
+          "collection": {
+            "default": "lucide",
+            "description": "Icon collection to search within (e.g., \"lucide\", \"heroicons\", \"mdi\"). Defaults to \"lucide\".",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum number of results (default: 64)",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 999
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "filename": "search-icons.ts",
+        "inputExamples": [
+          {
+            "query": "home"
+          },
+          {
+            "query": "arrow",
+            "collection": "heroicons"
+          },
+          {
+            "query": "chart",
+            "collection": "lucide",
+            "limit": 10
+          }
+        ]
+      }
+    }
+  ]
+}

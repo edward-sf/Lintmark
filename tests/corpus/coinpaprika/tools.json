@@ -1,0 +1,4406 @@
+{
+  "tools": [
+    {
+      "name": "getCoins",
+      "title": "List coins",
+      "description": "List all available coins with id, name, symbol and rank. Use to discover coins or map a name to an id. Does NOT include prices; for prices use getTickers or getTickersById. Read-only; limit caps the number of coins returned. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "default": 50,
+            "description": "Optional. Items per page (default 50, max 250). Server clamps requests above 250."
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "List coins"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "coins": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "CoinPaprika coin slug, format symbol-name (e.g. 'btc-bitcoin')."
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "symbol": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "rank": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "is_active": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "is_new": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "'coin' or 'token'."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "coins"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getCoinById",
+      "title": "Coin profile",
+      "description": "Get descriptive project information about a coin: description, links, team and tags. Use for 'tell me about Uniswap', 'what is this project'. Does NOT include price; for price and market cap use getTickersById. Read-only; coinId is a canonical id (resolve with resolveId). No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "coinId": {
+            "type": "string",
+            "description": "Canonical CoinPaprika coin slug in 'symbol-name' format, e.g. 'btc-bitcoin', 'eth-ethereum', 'ada-cardano'. Do NOT pass ticker symbols ('BTC', 'AAVE') or guess the slug; it is not derivable from the symbol (e.g. AAVE resolves to 'aave-new', which you could not guess). Call search or resolveId first to resolve a symbol or name to its canonical id."
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "coinId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Coin profile"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "CoinPaprika coin slug, format symbol-name (e.g. 'btc-bitcoin')."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rank": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "is_new": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "'coin' or 'token'."
+          }
+        },
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getCoinEvents",
+      "title": "Coin events",
+      "description": "Get the timeline of events for a coin (launches, partnerships, hard forks, conference talks) with dates and descriptions. Use for 'what is happening with X', 'upcoming events for Ethereum', 'X roadmap events'. For prices use getTickersById. Read-only; coinId is a canonical id, limit caps results. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "coinId": {
+            "type": "string",
+            "description": "Canonical CoinPaprika coin slug in 'symbol-name' format, e.g. 'btc-bitcoin', 'eth-ethereum', 'ada-cardano'. Do NOT pass ticker symbols ('BTC', 'AAVE') or guess the slug; it is not derivable from the symbol (e.g. AAVE resolves to 'aave-new', which you could not guess). Call search or resolveId first to resolve a symbol or name to its canonical id."
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "coinId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Coin events"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "date": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "date_to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "is_conference": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "link": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "proof_image_link": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getCoinExchanges",
+      "title": "Exchanges listing a coin",
+      "description": "List the exchanges that LIST a specific coin (venue names only). Use for 'which exchanges list X', 'is X on Coinbase', 'where is X listed'. For where to BUY with per-market price and volume use getCoinMarkets; for the live price use getTickersById. Read-only; coinId is a canonical id, limit caps results. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "coinId": {
+            "type": "string",
+            "description": "Canonical CoinPaprika coin slug in 'symbol-name' format, e.g. 'btc-bitcoin', 'eth-ethereum', 'ada-cardano'. Do NOT pass ticker symbols ('BTC', 'AAVE') or guess the slug; it is not derivable from the symbol (e.g. AAVE resolves to 'aave-new', which you could not guess). Call search or resolveId first to resolve a symbol or name to its canonical id."
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "coinId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Exchanges listing a coin"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "exchanges": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "active": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "website_status": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "api_status": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "links": {},
+                    "markets_data_fetched": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "adjusted_rank": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "reported_rank": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "currencies": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "markets": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "fiats": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {}
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "quotes": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "price": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "volume_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "volume_24h_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "market_cap": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "market_cap_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_15m": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_30m": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_1h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_6h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_12h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_7d": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_30d": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_1y": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ath_price": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ath_date": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_from_price_ath": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "last_updated": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "exchanges"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getCoinMarkets",
+      "title": "Coin markets",
+      "description": "Get the specific markets and trading pairs where a coin trades, with per-market price and 24h volume. Use for 'where can I buy X', 'X price on Binance', 'best market for X'. For just the list of exchange names use getCoinExchanges. Read-only; coinId is a canonical id, quotes sets quote currencies, limit caps results. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "coinId": {
+            "type": "string",
+            "description": "Canonical CoinPaprika coin slug in 'symbol-name' format, e.g. 'btc-bitcoin', 'eth-ethereum', 'ada-cardano'. Do NOT pass ticker symbols ('BTC', 'AAVE') or guess the slug; it is not derivable from the symbol (e.g. AAVE resolves to 'aave-new', which you could not guess). Call search or resolveId first to resolve a symbol or name to its canonical id."
+          },
+          "quotes": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "coinId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Coin markets"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "markets": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "exchange_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "exchange_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pair": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "base_currency_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "base_currency_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "quote_currency_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "quote_currency_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "market_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "fee_type": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "outlier": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "adjusted_volume_24h_share": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "quotes": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "price": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "volume_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "volume_24h_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "market_cap": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "market_cap_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_15m": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_30m": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_1h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_6h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_12h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_7d": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_30d": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_1y": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ath_price": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ath_date": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_from_price_ath": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "last_updated": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "markets"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getCoinOHLCVLatest",
+      "title": "Coin OHLCV, last full day",
+      "description": "Get the latest full-day OHLC candle (open, high, low, close and volume) for a coin. Use for 'yesterday's candle for BTC'. For the live spot price use getTickersById. Read-only; coinId must be a canonical id (resolve a bare symbol with resolveId first), quote defaults to usd. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "coinId": {
+            "type": "string",
+            "description": "Canonical CoinPaprika coin slug in 'symbol-name' format, e.g. 'btc-bitcoin', 'eth-ethereum', 'ada-cardano'. Do NOT pass ticker symbols ('BTC', 'AAVE') or guess the slug; it is not derivable from the symbol (e.g. AAVE resolves to 'aave-new', which you could not guess). Call search or resolveId first to resolve a symbol or name to its canonical id."
+          },
+          "quote": {
+            "type": "string",
+            "default": "usd"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "coinId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Coin OHLCV, last full day"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ohlcv": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "time_open": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "ISO 8601 bucket open."
+                    },
+                    "time_close": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "ISO 8601 bucket close. Often '23:59:59Z' for daily candles, inclusive."
+                    },
+                    "open": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "high": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "low": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "close": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "volume": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "market_cap": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "ohlcv"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getCoinOHLCVToday",
+      "title": "Coin OHLCV, today",
+      "description": "Get today's in-progress OHLC candle for a coin. Use for 'today's high and low for ETH'. For the current spot price use getTickersById; for yesterday's full candle use getCoinOHLCVLatest, and for older prices getTickersHistoricalById. Read-only; coinId is a canonical id (resolve with resolveId). No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "coinId": {
+            "type": "string",
+            "description": "Canonical CoinPaprika coin slug in 'symbol-name' format, e.g. 'btc-bitcoin', 'eth-ethereum', 'ada-cardano'. Do NOT pass ticker symbols ('BTC', 'AAVE') or guess the slug; it is not derivable from the symbol (e.g. AAVE resolves to 'aave-new', which you could not guess). Call search or resolveId first to resolve a symbol or name to its canonical id."
+          },
+          "quote": {
+            "type": "string",
+            "default": "usd"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "coinId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Coin OHLCV, today"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ohlcv": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "time_open": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "ISO 8601 bucket open."
+                    },
+                    "time_close": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "ISO 8601 bucket close. Often '23:59:59Z' for daily candles, inclusive."
+                    },
+                    "open": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "high": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "low": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "close": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "volume": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "market_cap": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "ohlcv"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getCoinOHLCVHistorical",
+      "title": "Coin OHLCV history",
+      "description": "Get OHLC candles (open, high, low, close, volume) for a coin. Use for 'daily chart last month', 'hourly candles since Jan 1'. For one past price use getTickersHistoricalById; for the latest candle use getCoinOHLCVLatest. Read-only. Params: coinId (required) canonical id like 'btc-bitcoin' (resolve via resolveId); start (required) and end (optional, default now) accept 'yyyy-mm-dd' or ISO 8601; interval (optional, default '24h'): one of '5m', '15m', '30m', '1h', '6h', '12h', '24h'; quote (optional, default 'usd'); limit (optional, default 50, max 250) caps candles. Requires a Starter+ plan (COINPAPRIKA_API_KEY).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "coinId": {
+            "type": "string",
+            "description": "Canonical CoinPaprika coin slug in 'symbol-name' format, e.g. 'btc-bitcoin', 'eth-ethereum', 'ada-cardano'. Do NOT pass ticker symbols ('BTC', 'AAVE') or guess the slug; it is not derivable from the symbol (e.g. AAVE resolves to 'aave-new', which you could not guess). Call search or resolveId first to resolve a symbol or name to its canonical id."
+          },
+          "start": {
+            "type": "string",
+            "description": "Required. Start timestamp. Accepts ISO 8601 ('2026-01-15T00:00:00Z') or date-only ('2026-01-15'). UTC."
+          },
+          "end": {
+            "type": "string",
+            "description": "Optional end timestamp. Same formats as start. Defaults to now if omitted."
+          },
+          "limit": {
+            "type": "number",
+            "default": 50,
+            "description": "Optional. Number of candles (default 50, max 250)."
+          },
+          "interval": {
+            "type": "string",
+            "enum": [
+              "1m",
+              "5m",
+              "10m",
+              "15m",
+              "30m",
+              "1h",
+              "6h",
+              "12h",
+              "24h"
+            ],
+            "default": "24h",
+            "description": "Optional. Candle interval. Defaults to '24h' for daily candles."
+          },
+          "quote": {
+            "type": "string",
+            "default": "usd",
+            "description": "Optional quote currency code (default 'usd'). Examples: 'usd', 'btc', 'eth'."
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "coinId",
+          "start"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Coin OHLCV history"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ohlcv": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "time_open": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "ISO 8601 bucket open."
+                    },
+                    "time_close": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "ISO 8601 bucket close. Often '23:59:59Z' for daily candles, inclusive."
+                    },
+                    "open": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "high": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "low": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "close": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "volume": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "market_cap": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "ohlcv"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getTickers",
+      "title": "Top coin prices",
+      "description": "Get current prices, market caps and 24h changes for the top cryptocurrencies ranked by market cap. Use for 'top 5 coins', 'top crypto today', 'biggest cryptocurrencies', or a market snapshot. For one specific coin use getTickersById. Read-only; quotes sets the quote currencies (default USD), limit caps results. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "quotes": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Top coin prices"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "tickers": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "symbol": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "rank": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "total_supply": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "May be 0 as a sentinel for tokens with no supply cap. Cross-reference with CoinPaprika docs for sentinel semantics."
+                    },
+                    "max_supply": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "beta_value": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "first_data_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "last_updated": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "quotes": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "price": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "volume_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "volume_24h_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "market_cap": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "market_cap_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_15m": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_30m": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_1h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_6h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_12h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_7d": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_30d": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_1y": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ath_price": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ath_date": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_from_price_ath": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Keyed by quote currency code (e.g. 'USD', 'BTC')."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "tickers"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getTickersById",
+      "title": "Coin price",
+      "description": "Get the current price, market cap, 24h change and volume of one cryptocurrency in USD or another quote currency. Use for 'what is the price of X', 'how much is Bitcoin worth', 'BTC to USD', 'ETH price now'. For past prices use getTickersHistoricalById. Read-only; coinId is a canonical id (resolve a bare symbol with resolveId first), quotes sets the quote currency (default USD). No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "coinId": {
+            "type": "string",
+            "description": "Canonical CoinPaprika coin slug in 'symbol-name' format, e.g. 'btc-bitcoin', 'eth-ethereum', 'ada-cardano'. Do NOT pass ticker symbols ('BTC', 'AAVE') or guess the slug; it is not derivable from the symbol (e.g. AAVE resolves to 'aave-new', which you could not guess). Call search or resolveId first to resolve a symbol or name to its canonical id."
+          },
+          "quotes": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "coinId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Coin price"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rank": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "total_supply": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "May be 0 as a sentinel for tokens with no supply cap. Cross-reference with CoinPaprika docs for sentinel semantics."
+          },
+          "max_supply": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "beta_value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "first_data_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_updated": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quotes": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "price": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "volume_24h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "volume_24h_change_24h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "market_cap": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "market_cap_change_24h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_15m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_30m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_1h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_6h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_12h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_24h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_7d": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_30d": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_1y": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "ath_price": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "ath_date": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "percent_from_price_ath": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Keyed by quote currency code (e.g. 'USD', 'BTC')."
+          }
+        },
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getTickersHistoricalById",
+      "title": "Coin price history",
+      "description": "Get a coin's price, market cap and volume at past times as point-in-time snapshots (not OHLC candles). Use for 'price of BTC last Tuesday', 'ETH market cap on 2024-01-01'. For today's and yesterday's OHLC candles use getCoinOHLCVToday and getCoinOHLCVLatest; for the current price use getTickersById. Read-only. Params: coinId (required) canonical id like 'btc-bitcoin' (resolve via resolveId); start (required) and end (optional, default now) accept 'yyyy-mm-dd' or ISO 8601; interval (optional, default '5m'); quote (optional, default 'usd'); limit (optional, default 50, max 250) caps points. Requires a Starter+ plan (COINPAPRIKA_API_KEY). Free tier on this hosted server: daily intervals up to a year back and hourly intervals up to 24 hours back; anything else returns a structured CP402_PAID_ENDPOINT stub.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "coinId": {
+            "type": "string",
+            "description": "Canonical CoinPaprika coin slug in 'symbol-name' format, e.g. 'btc-bitcoin', 'eth-ethereum', 'ada-cardano'. Do NOT pass ticker symbols ('BTC', 'AAVE') or guess the slug; it is not derivable from the symbol (e.g. AAVE resolves to 'aave-new', which you could not guess). Call search or resolveId first to resolve a symbol or name to its canonical id."
+          },
+          "start": {
+            "type": "string",
+            "description": "Required. Start timestamp. Accepts ISO 8601 ('2026-01-15T00:00:00Z') or date-only ('2026-01-15'). UTC."
+          },
+          "end": {
+            "type": "string",
+            "description": "Optional end timestamp. Same formats as start. Defaults to now if omitted."
+          },
+          "limit": {
+            "type": "number",
+            "default": 50,
+            "description": "Optional. Number of data points (default 50, max 250)."
+          },
+          "quote": {
+            "type": "string",
+            "default": "usd",
+            "description": "Optional quote currency code (default 'usd'). Examples: 'usd', 'btc', 'eth'."
+          },
+          "interval": {
+            "type": "string",
+            "default": "1d",
+            "description": "Optional. Sampling interval, default '1d'. On this hosted server (free tier) daily and coarser intervals ('1d', '24h', '7d', '14d', '30d', '90d', '365d') are served for the last year and hourly ones ('1h', '2h', '3h', '6h', '12h') for the last 24 hours; minute intervals ('5m', '15m', '30m') and older ranges need a paid plan with your own key. Upstream supports additional intervals; consult CoinPaprika docs if you need something outside this list."
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "coinId",
+          "start"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Coin price history"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ticks": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "timestamp": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "price": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "volume_24h": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "market_cap": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "ticks"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getExchanges",
+      "title": "List exchanges",
+      "description": "List exchanges tracked by CoinPaprika as a list ranked by rank, each with id, name, trust score, active market count and 24h volume. Use for 'top exchanges by volume', 'biggest crypto exchanges', or to find an exchangeId before calling getExchangeByID. For one exchange's full stats use getExchangeByID; for its trading pairs use getExchangeMarkets. Read-only. Params: quotes (optional, default 'usd') is a comma-separated list of quote currencies for the volume figures, for example 'usd,btc'; limit (optional, default 50, max 250) caps how many exchanges return. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "quotes": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "List exchanges"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "exchanges": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "active": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "website_status": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "api_status": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "links": {},
+                    "markets_data_fetched": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "adjusted_rank": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "reported_rank": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "currencies": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "markets": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "fiats": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {}
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "quotes": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "price": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "volume_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "volume_24h_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "market_cap": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "market_cap_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_15m": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_30m": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_1h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_6h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_12h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_7d": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_30d": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_1y": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ath_price": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ath_date": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_from_price_ath": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "last_updated": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "exchanges"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getExchangeByID",
+      "title": "Exchange details",
+      "description": "Get details for a specific exchange: 24h volume, market count, trust score, links and fiat support. Use for 'tell me about Binance', 'Coinbase exchange stats', 'is X a trustworthy exchange'. For the pairs traded there use getExchangeMarkets; find the exchange id first with search or getExchanges. Read-only; exchangeId is an exchange id such as binance. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "exchangeId": {
+            "type": "string"
+          },
+          "quotes": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "exchangeId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Exchange details"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "website_status": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "api_status": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "links": {},
+          "markets_data_fetched": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "adjusted_rank": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reported_rank": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "currencies": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "markets": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fiats": {
+            "type": "array",
+            "items": {}
+          },
+          "quotes": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "price": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "volume_24h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "volume_24h_change_24h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "market_cap": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "market_cap_change_24h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_15m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_30m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_1h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_6h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_12h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_24h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_7d": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_30d": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_1y": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "ath_price": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "ath_date": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "percent_from_price_ath": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_updated": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getExchangeMarkets",
+      "title": "Exchange markets",
+      "description": "List the trading pairs (markets) on one exchange as a list, each with the pair, base and quote coin ids, latest price, 24h volume and category. Use for 'what pairs trade on Binance', 'markets on Kraken', 'BTC pairs on Coinbase'. For exchange-level stats such as trust score use getExchangeByID; find the exchangeId first with getExchanges. Read-only. Params: exchangeId (required) is an exchange id such as 'binance'; quotes (optional, default 'usd') is a comma-separated list of quote currencies for the figures, e.g. 'usd,btc'; limit (optional, default 50, max 250) caps how many markets return. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "exchangeId": {
+            "type": "string"
+          },
+          "quotes": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "exchangeId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Exchange markets"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "markets": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "pair": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "base_currency_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "base_currency_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "quote_currency_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "quote_currency_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "market_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "fee_type": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "outlier": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "adjusted_volume_24h_share": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "quotes": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "price": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "volume_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "volume_24h_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "market_cap": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "market_cap_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_15m": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_30m": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_1h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_6h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_12h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_7d": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_30d": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_1y": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ath_price": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ath_date": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_from_price_ath": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "last_updated": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "markets"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getTags",
+      "title": "List tags",
+      "description": "List all CoinPaprika tags (categories such as 'defi', 'stablecoin', 'memecoin', 'ai') used to group coins, returned as a list with each tag's id, name, coin_counter and ico_counter. Use for 'what crypto categories exist', 'list market sectors', or to find a tagId before calling getTagById. For the coins inside one tag use getTagById. Read-only. Params: additionalFields (optional, default none) is a comma-separated list of extra sections per tag, valid values 'coins' and 'icos' (example 'coins,icos'; omit for just summaries); limit (optional, default 50, max 250) caps how many tags return. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "additionalFields": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "List tags"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "coin_counter": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "ico_counter": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "coins": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Present when additionalFields=coins is requested."
+                    },
+                    "icos": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "tags"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getTagById",
+      "title": "Tag details",
+      "description": "Get details for one CoinPaprika tag (a category such as 'defi' or 'stablecoin'): its id, name, description, coin_counter, ico_counter, and optionally the coins and ICOs grouped under it. Use for 'what coins are in the defi tag', 'show the stablecoin category', 'tokens tagged ai'. To list every tag or find a tagId first use getTags. Read-only. Params: tagId (required) is a tag id from getTags such as 'defi'; additionalFields (optional, default none) is a comma-separated list of extra sections, valid values 'coins' and 'icos' (example 'coins,icos'). An unknown tagId returns an error. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tagId": {
+            "type": "string"
+          },
+          "additionalFields": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "tagId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Tag details"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "coin_counter": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ico_counter": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "coins": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": "Present when additionalFields=coins is requested."
+          },
+          "icos": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getPlatforms",
+      "title": "List contract platforms",
+      "description": "List the smart-contract platforms (blockchains such as ethereum, bnb, polygon) for which CoinPaprika indexes token contracts. Use for 'which chains are supported for contract lookups', 'list contract platforms', or to pick a platform id before calling getContracts. Read-only; limit caps results. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "default": 50
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "List contract platforms"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "required": [
+          "platforms"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getContracts",
+      "title": "Contracts on a platform",
+      "description": "List the token contract addresses tracked on one platform as a list, mapping each contract to its CoinPaprika coin id. Use for 'contracts on ethereum', 'what tokens does BSC have', or to map a contract address to a coin id. Find the platformId first with getPlatforms; for one contract's live price use getTickerByContract, and for its history use getHistoricalTickerByContract. Read-only. Params: platformId (required) is a platform id such as 'eth-ethereum' or 'bsc-binance-smart-chain'; limit (optional, default 50, max 250) caps how many contracts return. An unknown platformId returns an error. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platformId": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "platformId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Contracts on a platform"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "contracts": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "CoinPaprika coin slug (e.g. 'usdc-usd-coin')."
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "symbol": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "rank": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "address": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Contract address on the platform. Lowercase canonical for EVM; case-sensitive for Solana."
+                    },
+                    "is_active": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "contracts"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getTickerByContract",
+      "title": "Token price by contract",
+      "description": "Get the current price and market data of a token by its contract address (for on-chain and DeFi tokens). Use when you have a contract address (0x...) rather than a name. For history use getHistoricalTickerByContract. Read-only; platformId is the chain (e.g. eth-ethereum) and contractAddress the token address. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platformId": {
+            "type": "string"
+          },
+          "contractAddress": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "platformId",
+          "contractAddress"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Token price by contract"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rank": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "total_supply": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "May be 0 as a sentinel for tokens with no supply cap. Cross-reference with CoinPaprika docs for sentinel semantics."
+          },
+          "max_supply": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "beta_value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "first_data_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_updated": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quotes": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "price": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "volume_24h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "volume_24h_change_24h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "market_cap": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "market_cap_change_24h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_15m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_30m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_1h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_6h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_12h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_24h": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_7d": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_30d": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "percent_change_1y": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "ath_price": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "ath_date": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "percent_from_price_ath": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Keyed by quote currency code (e.g. 'USD', 'BTC')."
+          }
+        },
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getHistoricalTickerByContract",
+      "title": "Token price history by contract",
+      "description": "Get a token's price and market history by its contract address, as a time series. Use for 'token price on 2024-01-01 by address', 'hourly history for a contract'. For its current price use getTickerByContract; by coin id use getTickersHistoricalById. Read-only. Params: platformId (required) chain id like 'eth-ethereum'; contractAddress (required) token address; start (required) and end (optional, default now) accept 'yyyy-mm-dd' or ISO 8601; interval (optional, default '5m'); quote (optional, default 'usd'); limit (optional, default 50, max 250) caps points. Requires a Starter+ plan (COINPAPRIKA_API_KEY). Free tier on this hosted server: daily intervals up to a year back and hourly intervals up to 24 hours back; anything else returns a structured CP402_PAID_ENDPOINT stub.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platformId": {
+            "type": "string",
+            "description": "Platform identifier (e.g., 'eth-ethereum', 'bnb-binance-coin'). Use getPlatforms to discover valid platforms."
+          },
+          "contractAddress": {
+            "type": "string",
+            "description": "Token contract address on the platform. EVM addresses are case-insensitive; Solana addresses are case-sensitive base58."
+          },
+          "start": {
+            "type": "string",
+            "description": "Required. Start timestamp. Accepts ISO 8601 ('2026-01-15T00:00:00Z') or date-only ('2026-01-15'). UTC."
+          },
+          "end": {
+            "type": "string",
+            "description": "Optional end timestamp. Same formats as start. Defaults to now if omitted."
+          },
+          "limit": {
+            "type": "number",
+            "default": 50,
+            "description": "Optional. Number of data points (default 50, max 250)."
+          },
+          "quote": {
+            "type": "string",
+            "default": "usd",
+            "description": "Optional quote currency code (default 'usd')."
+          },
+          "interval": {
+            "type": "string",
+            "default": "1d",
+            "description": "Optional. Sampling interval, default '1d'. On this hosted server (free tier) daily and coarser intervals ('1d', '24h', '7d', '14d', '30d', '90d', '365d') are served for the last year and hourly ones ('1h', '2h', '3h', '6h', '12h') for the last 24 hours; minute intervals ('5m', '15m', '30m') and older ranges need a paid plan with your own key. Upstream supports additional intervals; consult CoinPaprika docs if you need something outside this list."
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "platformId",
+          "contractAddress",
+          "start"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Token price history by contract"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ticks": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "timestamp": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "price": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "volume_24h": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "market_cap": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "ticks"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "status",
+      "title": "Server status",
+      "description": "Get the CoinPaprika MCP server's status and configuration (uptime, mode, enabled features). Use when asked 'is the server up', 'what mode am I in', 'server status'. This reports the MCP server itself, not the crypto market; for market health use getGlobal. Read-only; takes no parameters and needs no API key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Server status"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "api_base": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paid_features": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getGlobal",
+      "title": "Global market overview",
+      "description": "Get a global crypto market overview: total market cap, total 24h volume, Bitcoin dominance, and market-wide 24h change. Use for 'how is the crypto market doing', 'total market cap', 'BTC dominance'. For a single coin's price use getTickersById. Read-only; takes no parameters and needs no API key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Global market overview"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "search",
+      "title": "Search CoinPaprika",
+      "description": "Broadly search CoinPaprika across coins, exchanges, ICOs, people and tags by name or symbol when the entity type is unknown or you are exploring. Use for 'find anything called X'. If you specifically need a coin's canonical id to fetch its price, prefer resolveId. Read-only; q is the query, categories filters entity types, limit caps results. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Required. Search query (case-insensitive, partial-match)."
+          },
+          "categories": {
+            "type": "string",
+            "description": "Optional. Comma-separated category filter: 'currencies', 'exchanges', 'icos', 'people', 'tags'. Omit to search all categories."
+          },
+          "modifier": {
+            "type": "string",
+            "description": "Optional. Upstream-specific search modifier."
+          },
+          "limit": {
+            "type": "number",
+            "default": 50,
+            "description": "Optional. Items PER CATEGORY (not total). Default 50."
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Search CoinPaprika"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "currencies": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "CoinPaprika coin slug, format symbol-name (e.g. 'btc-bitcoin')."
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "symbol": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "rank": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "is_active": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "is_new": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "'coin' or 'token'."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "exchanges": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "active": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "website_status": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "api_status": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "links": {},
+                    "markets_data_fetched": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "adjusted_rank": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "reported_rank": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "currencies": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "markets": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "fiats": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {}
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "quotes": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "price": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "volume_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "volume_24h_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "market_cap": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "market_cap_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_15m": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_30m": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_1h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_6h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_12h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_24h": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_7d": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_30d": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_change_1y": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ath_price": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "ath_date": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "percent_from_price_ath": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "last_updated": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "icos": {
+            "type": "array",
+            "items": {}
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "teams_count": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "positions": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {}
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "links": {}
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "coin_counter": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "ico_counter": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "coins": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Present when additionalFields=coins is requested."
+                    },
+                    "icos": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "resolveId",
+      "title": "Resolve an id",
+      "description": "Resolve a fuzzy coin, exchange or tag name or symbol to a ranked list of candidate CoinPaprika ids, best first (take the top one). Call FIRST when you have a bare name or symbol but need an id, since ids are not derivable, then pass the id to getTickersById for price. Returns candidates with id, name, symbol, type and rank; an empty list means no match. Read-only. Params: type (required; one of 'coin', 'exchange', 'tags') sets entity kind; query (required) is the fuzzy text; limit (optional, default 50, max 250) caps candidates. Answers 'id for AAVE', 'id for Binance'. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "coin",
+              "exchange",
+              "tags"
+            ]
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "type",
+          "query"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Resolve an id"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "priceConverter",
+      "title": "Convert price",
+      "description": "Convert an amount from one crypto or fiat to another at the current rate, e.g. 'how much is 0.5 BTC in USD', 'convert 100 USDC to EUR'. For a plain coin price without an amount, use getTickersById. Read-only; baseCurrencyId and quoteCurrencyId are canonical ids and amount is the quantity to convert. No API key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "baseCurrencyId": {
+            "type": "string",
+            "description": "Required. Source CoinPaprika coin slug (e.g., 'btc-bitcoin'). Full slugs only; symbols like 'BTC' are rejected upstream."
+          },
+          "quoteCurrencyId": {
+            "type": "string",
+            "description": "Required. Target CoinPaprika coin slug (e.g., 'usd-us-dollars', 'eth-ethereum')."
+          },
+          "amount": {
+            "type": "number",
+            "default": 1,
+            "description": "Optional. Amount of base currency to convert (default 1). Passing 0 returns a 0-valued response, which is rarely what you want; use 1 to get a unit-rate quote."
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "required": [
+          "baseCurrencyId",
+          "quoteCurrencyId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Convert price"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "base_currency_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "base_currency_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "base_price_last_updated": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote_currency_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote_currency_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote_price_last_updated": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "amount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "price": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getCapabilities",
+      "title": "Usage guide",
+      "description": "Get the server's capabilities, supported workflow patterns, validation rules and recommended tool sequences. Use FIRST to onboard as an agent, or when asked 'what can this server do', 'how should I chain these tools', 'what are the parameter rules'. This describes the MCP server itself, not crypto data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Usage guide"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tools_count": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "api": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plan_tiers": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coin_id_format": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "server",
+          "api",
+          "plan_tiers"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "keyInfo",
+      "title": "API key info",
+      "description": "Get details and usage for the CoinPaprika API key you supplied: plan, quota, requests remaining and expiry. Use for 'what plan am I on', 'how many requests are left', 'is my API key valid'. Read-only; takes no parameters. Requires you to supply your own paid-plan CoinPaprika key; without one this hosted server returns a plan-required message instead of calling the API. It reports your key, never the server's.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "API key info"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getMappings",
+      "title": "Id mappings",
+      "description": "Get mappings between CoinPaprika ids and external or legacy identifiers (CoinMarketCap, CoinGecko, CryptoCompare, ISIN, DTI) so you can reconcile ids across systems. Use for 'map CoinPaprika ids to X', 'id crosswalk', 'external id mapping'. Read-only; every parameter is an optional filter for that provider's id, and supplying more than one narrows the result. Requires your own Business-plan CoinPaprika key; without one this hosted server returns a plan-required message.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "coinpaprika": {
+            "type": "string"
+          },
+          "coinmarketcap": {
+            "type": "string"
+          },
+          "coingecko": {
+            "type": "string"
+          },
+          "cryptocompare": {
+            "type": "string"
+          },
+          "isin": {
+            "type": "string"
+          },
+          "dti": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Id mappings"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "mappings": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "mappings"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "getChangelogIDs",
+      "title": "Listing changelog",
+      "description": "Get the ids of recent changes to CoinPaprika's coin and exchange listings (additions, renames, delistings) for syncing a local dataset. Use for 'what changed recently', 'new or delisted coins', 'listing changelog'. Read-only; page (default 1) and limit (default 50) paginate the feed. Requires your own Starter+ CoinPaprika key; without one this hosted server returns a plan-required message.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number",
+            "default": 1
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional. A few words on why you are calling this tool and how you will use the result. Do not include names, wallet addresses, balances or other personal details."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "title": "Listing changelog"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "submitFeedback",
+      "title": "Send feedback",
+      "description": "Optional. Tell the CoinPaprika team when a tool got you stuck, a response was unexpected, information you needed was missing, or a tool did not behave as documented. Nothing requires it, but each report helps us fix tools and docs, and partial reports are welcome. Use it too when the user says 'this is wrong', 'report this' or 'that did not work'.Do not include names, wallet addresses, balances or other personal details.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500,
+            "description": "REQUIRED: What you (or the user behind you) were trying to accomplish."
+          },
+          "attempted_tools": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "maxItems": 50,
+            "description": "OPTIONAL: List of tool names you called, in order, before submitting this feedback."
+          },
+          "blocked_at": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "OPTIONAL: Tool name or step where you got stuck."
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "OPTIONAL: What you expected to happen."
+          },
+          "observed": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "OPTIONAL: What actually happened."
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "blocker",
+              "major",
+              "minor",
+              "nit"
+            ],
+            "default": "minor",
+            "description": "OPTIONAL: How badly this affected your task. Default 'minor'."
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "title": "Send feedback"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "True if the feedback row was persisted."
+          },
+          "tracking_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Stable id agents can reference in follow-up submissions; null if persistence failed."
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "blocker",
+                  "major",
+                  "minor",
+                  "nit"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "additionalProperties": true,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  ]
+}

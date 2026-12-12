@@ -1,0 +1,764 @@
+{
+  "tools": [
+    {
+      "name": "get_vuetify_api_by_version",
+      "description": "Download and cache Vuetify API types by version",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "default": "latest",
+            "description": "The version of Vuetify to retrieve API types for, e.g., \"latest\" or \"3.0.0\""
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Vuetify API by version",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_component_api_by_version",
+      "description": "Return the API list for a Vuetify component",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "componentName": {
+            "type": "string",
+            "description": "The name of a Vuetify component, available options here: https://vuetifyjs.com/components/all/"
+          },
+          "version": {
+            "type": "string",
+            "default": "latest",
+            "description": "The version of Vuetify to retrieve API types for, e.g., \"latest\" or \"3.0.0\""
+          }
+        },
+        "required": [
+          "componentName"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get component API by version",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_directive_api_by_version",
+      "description": "Return the API information for a Vuetify directive",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directiveName": {
+            "type": "string",
+            "description": "The name of a Vuetify directive, e.g., \"v-ripple\" or \"ripple\""
+          },
+          "version": {
+            "type": "string",
+            "default": "latest",
+            "description": "The version of Vuetify to retrieve API types for, e.g., \"latest\" or \"3.0.0\""
+          }
+        },
+        "required": [
+          "directiveName"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get directive API by version",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_installation_guide",
+      "description": "Get detailed information about how to install Vuetify in a variety of environments.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "vite",
+              "nuxt",
+              "nuxt-module",
+              "laravel",
+              "cdn",
+              "cdn-esm",
+              "vitepress",
+              "vuetify0"
+            ],
+            "default": "vite",
+            "description": "The platform for which to get the installation guide. Available platforms: vite, nuxt, nuxt-module, laravel, cdn, cdn-esm, vitepress, vuetify0"
+          },
+          "ssr": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether to return the SSR version of the installation guide."
+          },
+          "fresh": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether the user has an existing project or is starting fresh."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get installation guide",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_feature_guides",
+      "description": "Get a list of available features in the documentation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get feature guides",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_feature_guide",
+      "description": "Get the information about a specific feature in the documentation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "feature": {
+            "type": "string",
+            "enum": [
+              "accessibility",
+              "aliasing",
+              "application-layout",
+              "blueprints",
+              "dates",
+              "display-and-platform",
+              "global-configuration",
+              "icon-fonts",
+              "internationalization",
+              "programmatic-scrolling",
+              "sass-variables",
+              "theme"
+            ],
+            "description": "The feature for which to get the documentation. Available features: accessibility, aliasing, application-layout, blueprints, dates, display-and-platform, global-configuration, icon-fonts, internationalization, programmatic-scrolling, sass-variables, theme"
+          }
+        },
+        "required": [
+          "feature"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get feature guide",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_exposed_exports",
+      "description": "Get a list of exports from the Vuetify npm package",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get exposed exports",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_frequently_asked_questions",
+      "description": "Get a list of frequently asked questions about Vuetify.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get frequently asked questions",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_release_notes_by_version",
+      "description": "Get release notes for one or more versions of Vuetify.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "One or more Vuetify versions for which to get the release notes.",
+            "default": "latest"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get release notes by version",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_vuetify_one_installation_guide",
+      "description": "Get the README contents for @vuetify/one package from GitHub, including installation and usage instructions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get Vuetify One installation guide",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_upgrade_guide",
+      "description": "Get the raw upgrade guide markdown for migrating between Vuetify major versions (v1.5\u2192v2, v2.7\u2192v3, v3\u2192v4). For machine-actionable rules, use get_upgrade_plan and get_upgrade_rules instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "enum": [
+              "v1.5",
+              "v2.7",
+              "v3"
+            ],
+            "description": "The source Vuetify version to upgrade from. Available versions: v1.5, v2.7, v3"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get upgrade guide",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_upgrade_plan",
+      "description": "Get a structured upgrade plan for migrating between Vuetify versions. Resolves multi-hop migrations (e.g., v2\u2192v4 becomes v2\u2192v3\u2192v4). Returns tooling recommendations, effort estimates, and a rule index per hop. This is the first call agents should make when planning a migration. After scanning, agents MUST emit findings using the MigrationReceipt schema (see get_migration_receipt_schema).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Source Vuetify version to upgrade from. Examples: v1, v2, v3, 2.7, 3. Known versions: v1, v2, v3, v4"
+          },
+          "to": {
+            "type": "string",
+            "description": "Target Vuetify version to upgrade to. Examples: v2, v3, v4, latest. Known versions: v1, v2, v3, v4"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get upgrade plan",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_upgrade_rules",
+      "description": "Get full machine-actionable migration rules for Vuetify upgrades. Each rule includes: detect.grep patterns for scanning code, replace mappings, codemod hints, and revert snippets for incremental migration. Filter by rule IDs, category, or component. After scanning with detect.grep, agents MUST emit findings using the MigrationReceipt schema (see get_migration_receipt_schema).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Source Vuetify version to upgrade from. Examples: v1, v2, v3, 2.7, 3"
+          },
+          "to": {
+            "type": "string",
+            "description": "Target Vuetify version to upgrade to. Examples: v2, v3, v4, latest"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional array of specific rule IDs to fetch (e.g., [\"v4/typography-classes\", \"v4/css-layers\"])"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "styles",
+              "theme",
+              "display",
+              "grid",
+              "typography",
+              "elevation",
+              "components",
+              "composables",
+              "directives",
+              "utilities"
+            ],
+            "description": "Optional category to filter by. Available: styles, theme, display, grid, typography, elevation, components, composables, directives, utilities"
+          },
+          "component": {
+            "type": "string",
+            "description": "Optional component name to filter by (e.g., \"VSnackbar\", \"VBtn\", \"VSelect\")"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get upgrade rules",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_migration_receipt_schema",
+      "description": "Get the MigrationReceipt schema that agents MUST use when reporting migration findings. The MCP server returns rules; client agents scan user code and emit receipts in this format. Includes confidence guidance: high (\u2192 auto) for exact match + codemod, medium/low (\u2192 review) for partial matches. Returns both the receipt schema and the batch envelope (MigrationReceiptReport).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get migration receipt schema",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_v4_breaking_changes",
+      "description": "[DEPRECATED: Use get_upgrade_rules({ from: \"v3\", to: \"v4\" }) instead] Get Vuetify 4 breaking changes, optionally filtered by category. Returns migration guidance for each change.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "styles",
+              "theme",
+              "display",
+              "grid",
+              "typography",
+              "elevation",
+              "v-btn",
+              "v-snackbar",
+              "v-select",
+              "v-date-picker",
+              "v-form",
+              "v-img",
+              "nested"
+            ],
+            "description": "Optional category to filter by. Available categories: styles, theme, display, grid, typography, elevation, v-btn, v-snackbar, v-select, v-date-picker, v-form, v-img, nested. Omit to get all breaking changes."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Vuetify 4 breaking changes",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_v3_breaking_changes",
+      "description": "Vuetify 2 \u2192 3 breaking changes, optionally filtered by category (setup, layout, theme, components, gotchas, \u2026). High-pain categories include before/after snippets. Omit category to get all.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "setup",
+              "layout",
+              "theme",
+              "sass",
+              "styles",
+              "general",
+              "inputs",
+              "v-alert",
+              "v-badge",
+              "v-banner",
+              "v-btn",
+              "v-calendar",
+              "v-checkbox",
+              "v-date-picker",
+              "v-form",
+              "v-list",
+              "v-menu",
+              "v-navigation-drawer",
+              "v-rating",
+              "v-select",
+              "v-table",
+              "v-stepper",
+              "v-data-table",
+              "v-slider",
+              "v-tabs",
+              "v-img",
+              "v-snackbar",
+              "v-expansion-panel",
+              "v-card",
+              "v-sparkline",
+              "v-intersect",
+              "renames",
+              "missing",
+              "gotchas"
+            ],
+            "description": "Optional category to filter by. Available categories: setup, layout, theme, sass, styles, general, inputs, v-alert, v-badge, v-banner, v-btn, v-calendar, v-checkbox, v-date-picker, v-form, v-list, v-menu, v-navigation-drawer, v-rating, v-select, v-table, v-stepper, v-data-table, v-slider, v-tabs, v-img, v-snackbar, v-expansion-panel, v-card, v-sparkline, v-intersect, renames, missing, gotchas. Omit to get all breaking changes."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Vuetify 3 breaking changes",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_v2_to_v3_component_map",
+      "description": "v2 component \u2192 v3.13 status (core, renamed, removed, replaced) with notes and issue links.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get Vuetify 2 to 3 component map",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_v3_upgrade_playbook",
+      "description": "Start here for Vuetify 2 \u2192 3. Ordered phases: baseline e2e, Vue 3 prerequisite, bundler/Nuxt, eslint --fix, component map, breaking-change scan. Target vuetify@^3.13. Do not upgrade to v4.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get Vuetify 2 to 3 upgrade playbook",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_v3_upgrade_baseline_recipe",
+      "description": "Playwright recipe to snapshot the current Vuetify 2 app before upgrading (upgrade-baseline/) and re-run after (upgrade-after/). Functional e2e is the source of truth; screenshots are classified, not a CI gate.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get Vuetify 2 to 3 upgrade baseline recipe",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_vuetify0_installation_guide",
+      "description": "Get the README contents for @vuetify/v0 (Vuetify0) package from GitHub, including installation and usage instructions for this headless meta-framework.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get Vuetify0 installation guide",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_vuetify0_package_guide",
+      "description": "Get the package-specific documentation for @vuetify/v0 from GitHub.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get Vuetify0 package guide",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_vuetify0_composable_list",
+      "description": "Get a comprehensive list of all 71 composables available in @vuetify/v0, organized by category (foundation, registration, selection, forms, system, plugins, data, reactivity, transformers).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get Vuetify0 composable list",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_vuetify0_component_list",
+      "description": "Get a list of all 40 headless components available in @vuetify/v0.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get Vuetify0 component list",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_vuetify0_composable_guide",
+      "description": "Get detailed documentation and source code for a specific @vuetify/v0 composable.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "foundation",
+              "registration",
+              "selection",
+              "forms",
+              "system",
+              "plugins",
+              "data",
+              "semantic",
+              "reactivity",
+              "transformers"
+            ],
+            "description": "The category of the composable. Available categories: foundation, registration, selection, forms, system, plugins, data, semantic, reactivity, transformers"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the composable (e.g., \"createContext\", \"useSelection\", \"useTheme\")"
+          }
+        },
+        "required": [
+          "category",
+          "name"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Vuetify0 composable guide",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_vuetify0_component_guide",
+      "description": "Get detailed documentation and source code for a specific @vuetify/v0 component.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "AlertDialog",
+              "AspectRatio",
+              "Atom",
+              "Avatar",
+              "Breadcrumbs",
+              "Button",
+              "Carousel",
+              "Checkbox",
+              "Collapsible",
+              "Combobox",
+              "Dialog",
+              "ExpansionPanel",
+              "Form",
+              "Group",
+              "Image",
+              "Input",
+              "Locale",
+              "NumberField",
+              "Overflow",
+              "Pagination",
+              "Popover",
+              "Portal",
+              "Presence",
+              "Progress",
+              "Radio",
+              "Rating",
+              "Scrim",
+              "Select",
+              "Selection",
+              "Single",
+              "Slider",
+              "Snackbar",
+              "Splitter",
+              "Step",
+              "Switch",
+              "Tabs",
+              "Theme",
+              "Toggle",
+              "Tooltip",
+              "Treeview"
+            ],
+            "description": "The name of the component. Available components: AlertDialog, AspectRatio, Atom, Avatar, Breadcrumbs, Button, Carousel, Checkbox, Collapsible, Combobox, Dialog, ExpansionPanel, Form, Group, Image, Input, Locale, NumberField, Overflow, Pagination, Popover, Portal, Presence, Progress, Radio, Rating, Scrim, Select, Selection, Single, Slider, Snackbar, Splitter, Step, Switch, Tabs, Theme, Toggle, Tooltip, Treeview"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Vuetify0 component guide",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_vuetify0_exports_list",
+      "description": "Get a list of all subpath exports available in @vuetify/v0 (utilities, types, constants, date, data-table, palettes, theme, locale, logger, and more).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get Vuetify0 exports list",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_vuetify0_skill",
+      "description": "Get the latest SKILL.md reference for @vuetify/v0 \u2014 a compact guide with patterns, anti-patterns, and common mistakes optimized for AI coding assistants.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get Vuetify0 skill",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "create_bug_report",
+      "description": "Generate a link to the Vuetify issues site with the repository and bug report type pre-selected.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "enum": [
+              "vuetify",
+              "vuetify/docs",
+              "vuetify0",
+              "mcp",
+              "play",
+              "bin",
+              "studio",
+              "snips",
+              "link",
+              "issues"
+            ],
+            "description": "The repository to report a bug against. Available: vuetify, vuetify/docs, vuetify0, mcp, play, bin, studio, snips, link, issues"
+          },
+          "label": {
+            "type": "string",
+            "description": "Optional label to pre-fill on the bug report."
+          }
+        },
+        "required": [
+          "repo"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Create bug report",
+        "readOnlyHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ]
+}

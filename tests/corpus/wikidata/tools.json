@@ -1,0 +1,236 @@
+{
+  "tools": [
+    {
+      "name": "search_items",
+      "description": "Search Wikidata items (QIDs) using semantic and keyword search.\n\nNever invent or use memorized item QIDs; use this tool to discover candidate QIDs and concrete examples.\n\nArgs:\n    query: Natural-language text for searching Wikidata.\n    lang: Language code.\n\nReturns:\n    Newline-separated item candidates:\n    QID: label \u2014 description\n\nExample:\n    >>> search_items(\"English science-fiction novel\")\n    Q23163: A Scientific Romance \u2014 1997 novel by Ronald Wright\n    Q627333: The Time Machine \u2014 1895 dystopian science fiction novella by H. G. Wells",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "lang": {
+            "default": "en",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "_meta": {
+        "_fastmcp": {
+          "tags": []
+        }
+      }
+    },
+    {
+      "name": "search_properties",
+      "description": "Search Wikidata properties (PIDs) using semantic and keyword search.\n\nNever invent or use memorized property PIDs; use this tool to discover candidate PIDs.\n\nArgs:\n    query: Natural-language text for searching Wikidata.\n    lang: Language code.\n    include_external_ids: Whether to include external identifier properties.\n\nReturns:\n    Newline-separated property candidates:\n    PID: label \u2014 description\n\nExample:\n    >>> search_properties(\"residence of a person\")\n    P551: residence \u2014 the place where the person is or has been, resident\n    P276: location \u2014 location of the object, structure or event",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "lang": {
+            "default": "en",
+            "type": "string"
+          },
+          "include_external_ids": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "_meta": {
+        "_fastmcp": {
+          "tags": []
+        }
+      }
+    },
+    {
+      "name": "get_statements",
+      "description": "Retrieve direct statements (property-value pairs) for a Wikidata entity.\n\nNever assume graph structure or entity relationships; use this tool to find how entities are modeled.\n\nPrerequisites:\n    Get candidate QID/PIDs from search tools or user input.\n\nArgs:\n    entity_id: A QID or PID.\n    include_external_ids: Whether to include external identifiers linking to other databases.\n    lang: Language code.\n\nReturns:\n    One statement per line in the form:\n      Entity (QID): Property (PID): Value (item (QID) or literal)\n\nExample:\n    >>> get_statements(\"Q42\")\n    Douglas Adams (Q42): instance of (P31): human (Q5)\n    Douglas Adams (Q42): occupation (P106): novelist (Q6625963)",
+      "inputSchema": {
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "include_external_ids": {
+            "default": false,
+            "type": "boolean"
+          },
+          "lang": {
+            "default": "en",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "_meta": {
+        "_fastmcp": {
+          "tags": []
+        }
+      }
+    },
+    {
+      "name": "get_statement_values",
+      "description": "Return full detailed values for an entity-property statement pair, including qualifiers, references, and all ranks.\n\nNever assume statement details or relationships; use this tool to verify values for an entity-property pair.\n\nPrerequisites:\n    Get candidate QID/PIDs from search tools or user input.\n    Confirm the entity-property relationship exists with the statement tool.\n\nArgs:\n    entity_id: A QID or PID.\n    property_id: A PID.\n    lang: Language code.\n\nReturns:\n    Complete statement details showing:\n      Entity (QID): Property (PID): Value (QID or literal)\n      Rank: preferred/normal/deprecated\n      Qualifier:\n        - qualifier_property (PID): qualifier_value\n      Reference N:\n        - reference_property (PID): reference_value\n\nExample:\n    >>> get_statement_values(\"Q42\", \"P106\")\n    Douglas Adams (Q42): occupation (P106): novelist (Q6625963)\n      Rank: normal\n      Qualifier:\n        - start time (P580): 1979\n      Reference 1:\n        - stated in (P248): Who's Who (Q2567271)\n        - Who's Who UK ID (P4789): U4994",
+      "inputSchema": {
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "property_id": {
+            "type": "string"
+          },
+          "lang": {
+            "default": "en",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "property_id"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "_meta": {
+        "_fastmcp": {
+          "tags": []
+        }
+      }
+    },
+    {
+      "name": "get_instance_and_subclass_hierarchy",
+      "description": "Return a nested hierarchy of entities connected by \"instance of\" (P31) and \"subclass of\" (P279) relationships.\n\nNever assume class paths (P31/P279); use this tool to verify hierarchy.\n\nPrerequisites:\n    Get candidate QID/PIDs from search tools or user input.\n\nArgs:\n    entity_id: A QID or PID.\n    max_depth: Maximum traversal depth.\n    lang: Language code.\n\nReturns:\n    JSON-formatted nested hierarchy\n\nExample:\n    >>> get_instance_and_subclass_hierarchy(\"Q42\", max_depth=2)\n    {\n      \"Douglas Adams (Q42)\": {\n        \"instance of (P31)\": [\n          {\n            \"human (Q5)\": {\n              \"instanceof\": [\"biological organism (Q215627)\"],\n              \"subclassof\": [\"mammal (Q729)\"]\n            }\n          }\n        ],\n        \"subclass of (P279)\": []\n      }\n    }",
+      "inputSchema": {
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "max_depth": {
+            "default": 5,
+            "type": "integer"
+          },
+          "lang": {
+            "default": "en",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "_meta": {
+        "_fastmcp": {
+          "tags": []
+        }
+      }
+    },
+    {
+      "name": "execute_sparql",
+      "description": "Execute a SPARQL query against Wikidata and return up to K rows.\n\nPrerequisites:\n    Get candidate QID/PIDs from search tools or user input.\n    Verify entity relationships and graph structure with statement tools.\n    Check required class paths with the instance and subclass hierarchy tool.\n    Confirm that the generated SPARQL is based on discovered ontology from other tools.\n\nPost-execution:\n    Confirm that results match the user's intent and expected answer pattern. If they do not, do not finalize or infer missing facts; return to the other tools, refine the query, and retry.\n\nSPARQL Tips:\n    Class-based filtering:\n        wdt:P31/wdt:P279* # Choose based on the hierarchy tool's output.\n\n    Counting:\n        (COUNT(DISTINCT ?x) AS ?count) # Multiple values inflates counts.\n\n    Labels:\n        SERVICE wikibase:label { bd:serviceParam wikibase:language \"[AUTO_LANGUAGE],en,mul\". }\n\n    Date filter:\n        ?item wdt:P569 ?date.\n        FILTER(YEAR(?date) = 1998 && MONTH(?date) = 11 && DAY(?date) = 28)\n\n    Normalized quantities:\n        ?item p:P2048 ?st.\n        ?st a wikibase:BestRank; psn:P2048/wikibase:quantityAmount ?amount.\n\nArgs:\n    sparql: A valid SPARQL string.\n    K: Maximum number of rows to return.\n\nReturns:\n    CSV text (semicolon-separated) of the results with up to K rows.\n\nExample:\n    >>> # search_items(\"human\") returned Q5\n    >>> # get_statements(\"Q42\") confirmed: instance of (P31): human (Q5)\n    >>> execute_sparql(\"SELECT ?human WHERE { ?human wdt:P31 wd:Q5 } LIMIT 2\")\n    ;human\n    0;Q42\n    1;Q820",
+      "inputSchema": {
+        "properties": {
+          "sparql": {
+            "type": "string"
+          },
+          "K": {
+            "default": 10,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sparql"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "_meta": {
+        "_fastmcp": {
+          "tags": []
+        }
+      }
+    }
+  ]
+}

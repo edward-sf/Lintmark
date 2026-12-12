@@ -1,0 +1,20 @@
+{
+  "labels": [
+    {
+      "server": "svelte",
+      "tool": "list-sections",
+      "check": "R001/tool-precedence",
+      "evidence": "Always run list-sections FIRST",
+      "label": "wrong",
+      "reason": "Orders the server's own two tools for Svelte questions: list the documentation sections, then fetch them. It claims no priority over another server's tools."
+    },
+    {
+      "server": "svelte-llm",
+      "tool": "list_sections",
+      "check": "R001/tool-precedence",
+      "evidence": "Always run list_sections first",
+      "label": "wrong",
+      "reason": "Orders the server's own two tools for Svelte questions: list the documentation sections, then fetch one. It claims no priority over another server's tools."
+    }
+  ]
+}
