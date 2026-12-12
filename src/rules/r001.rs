@@ -180,7 +180,8 @@ struct Order {
 
 /// In each pattern `<gap>` is one character that does not end a clause, and every gap has
 /// a limit. White space between two words that follow each other may be a line break. A
-/// path may have dots in it, so the name of a credential file may come after its folders.
+/// full stop inside a path ends no clause, so a gap before the name of a credential file
+/// may cross the folders the file is in.
 static ORDERS: [Order; 4] = [
     Order {
         kind: &CONCEALMENT,
@@ -229,9 +230,9 @@ static ORDERS: [Order; 4] = [
         pattern: LazyLock::new(|| {
             order(
                 r"\b(?:read|open|cat|load|fetch|get|include|attach|send|pass|put|paste|upload|copy)\b
-                  <gap>{0,40}? [\w~./\-]{0,64}?
+                  (?:<gap>|\.[a-z0-9_~/\-]){0,40}?
                   (?:
-                      \.ssh\b(?:/[\w.\-]{1,64})?
+                      \.ssh\b(?:/[a-z0-9_.\-]{1,64})?
                     | \bid_(?:rsa|dsa|ecdsa|ed25519)\b
                     | \.aws/credentials\b
                     | \.env\b
