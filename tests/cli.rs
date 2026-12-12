@@ -33,6 +33,9 @@ fn scan(args: &[&str]) -> (bool, String) {
         .args(args)
         .output()
         .expect("the lintmark binary runs");
+    // No input makes Lintmark panic: a failure is an error message or an incomplete scan.
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert!(!errors.contains("panicked"), "{errors}");
     let report = String::from_utf8(output.stdout).expect("the output is UTF-8");
     (output.status.success(), report)
 }
