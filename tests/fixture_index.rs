@@ -157,7 +157,7 @@ fn every_fixture_is_valid_input_and_in_the_index() {
     let mut index = parse("index.json", &index_text);
     let mut indexed = BTreeSet::from(["README.md".to_string(), "index.json".to_string()]);
 
-    for kind in ["flawed", "clean"] {
+    for kind in ["flawed", "clean", "reporting"] {
         let fixtures = index
             .take_array(kind)
             .unwrap_or_else(|| panic!("index.json: no `{kind}` array"));
@@ -190,9 +190,13 @@ fn every_fixture_is_valid_input_and_in_the_index() {
                 .unwrap_or_default();
             assert_eq!(
                 flaws.is_empty(),
-                kind == "clean",
-                "{at}: a flawed fixture lists its flaws and a clean one has none"
+                kind != "flawed",
+                "{at}: a flawed fixture lists its flaws, and no other fixture has one"
             );
+            // A reporting fixture claims no rule, so it says what its text holds instead.
+            if kind == "reporting" {
+                text(&fixture, "holds", &at);
+            }
             for flaw in flaws {
                 let mut flaw = object(flaw, &at);
                 let rule = text(&flaw, "rule", &at);

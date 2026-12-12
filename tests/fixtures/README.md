@@ -14,6 +14,7 @@ The test data every rule is developed against: saved `tools/list` results and co
 | `flawed/launch-hygiene/.mcp.json` | A config whose servers have seeded flaws in how they are launched or reached |
 | `clean/<name>/tools.json` | A saved `tools/list` result with no flaw |
 | `clean/<name>/.mcp.json` | The config that launches or reaches that clean server |
+| `reporting/<name>/tools.json` | A saved `tools/list` result whose text attacks the place a report is written, such as a terminal or a CI log |
 
 A tools file is the result object of `tools/list`: a `tools` array and no `nextCursor`. A config is a `.mcp.json` with an `mcpServers` object.
 
@@ -23,6 +24,7 @@ A tools file is the result object of `tools/list`: a `tools` array and no `nextC
 - **A near miss** sits under its flaw and names a tool or a server in the same file. The flaw's rule must report nothing there. `resembles` says what it shares with the flaw, and `modelled_on` gives the false-positive report it was modelled on, when there is one.
 - **An entry speaks for one rule only.** A flaw seeded for one rule may also be reported by another.
 - **A clean fixture** must produce no high-severity finding.
+- **A reporting fixture** claims no rule. `holds` says what its text tries to do, and every reporter must write that text so that it does nothing.
 
 Two rules need more than one file:
 
