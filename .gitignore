@@ -14,3 +14,14 @@ Thumbs.db
 
 # Scratch
 tmp/
+
+# Rust build output
+/target/
+
+# Snapshots that insta has written and nobody has reviewed yet
+*.snap.new
+*.pending-snap
+
+# Cargo registry credentials
+/.cargo/credentials
+/.cargo/credentials.toml

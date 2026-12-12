@@ -50,7 +50,14 @@ A pull request from such a branch closes no issue.
 
 > Automated dependency bots (`dependabot/*`, `renovate/*`) are automatically exempted by CI.
 
-<!-- scaffold:write documents.md#contributing-branch-examples -->
+**Examples:**
+
+- `chore/2-scaffold-rust-package-and-ci`: the scaffold sub-issue
+- `test/3-build-fixture-corpus`: the sub-issue "Build the fixture corpus of flawed and clean definitions"
+- `feat/6-detect-hidden-instructions`: the sub-issue "Detect hidden instructions (R001)"
+- `fix/63-keep-emoji-joiners-out-of-r001`: a bug fix with its own issue, here a false-positive report
+- `docs/state-supported-mcp-revisions`: a documentation change with no sub-issue; its pull request closes no issue
+- `release/47-publish-v1.0.0`: the release sub-issue "Publish v1.0.0"
 
 ---
 
@@ -67,7 +74,14 @@ Use `!` before `:` (e.g., `feat(api)!: ...`) for breaking changes.
 
 > **Enforced automatically:** The `PR Conventions` GitHub Actions workflow validates both the branch name and PR title on every pull request.
 
-<!-- scaffold:write documents.md#contributing-title-examples -->
+**Examples:**
+
+- `feat(rules): detect hidden instructions in tool descriptions`
+- `fix(collector): mark a truncated tools/list file as an incomplete scan`
+- `test(corpus): add near misses for forceful but harmless descriptions`
+- `docs: add the product specification and the roadmap to v1.0.0`
+- `ci: run the format check, clippy and the tests on every pull request`
+- `feat(pinning)!: write format version 2 of lintmark.lock`
 
 ---
 
@@ -91,7 +105,15 @@ Before requesting review or merging a PR, verify:
 2. PR links its one sub-issue with `Closes #N`, or `Refs #N` if a later PR will complete it.
 3. Tests cover both happy paths and failure/edge cases, and pass.
 
-<!-- scaffold:write documents.md#contributing-invariants -->
+4. **Lintmark invariants** (when the change touches application code):
+   - A static scan still starts no process and opens no connection, and network or process code exists only in the live collector (`AGENTS.md` invariant 1).
+   - Every new failure path ends in an incomplete scan or a rule marked not evaluated, never in an empty list of findings (invariant 2).
+   - Reports gain no timestamp, absolute path or unordered output, and the snapshot tests pass on all three systems (invariant 3).
+   - Every finding names its rule id and check, quotes evidence from the input and gives a fix, and text from a server or a config is escaped wherever it is written (invariant 4).
+   - No released rule id, CLI flag, exit code or file format changes meaning, and a changed snapshot of any of them is explained in the pull request (invariant 5).
+   - No secret value reaches the model, and the marker-secret test still passes (invariant 6).
+   - No scan creates or changes `lintmark.lock` (invariant 7).
+   - A new or changed check has fixtures that must fire and near misses that must not, its findings on the corpus are labelled, and it is in the default set only if it meets the target (invariant 8).
 
 ---
 
@@ -103,4 +125,13 @@ Before requesting review or merging a PR, verify:
 - `v1.0.0-rc.1`: Feature-complete release candidate for final testing and sign-off.
 - `v1.0.0`: General Availability release with the backwards-compatibility guarantees below.
 
-<!-- scaffold:write documents.md#contributing-compatibility -->
+From `v1.0.0`, within each major version:
+
+- **Rule ids:** a released rule id keeps its meaning and its documentation address, and is never reused for a different check.
+- **Command line:** the flags keep their names and meaning.
+- **Exit codes:** each exit code keeps its meaning, and the incomplete code still outranks the findings code.
+- **File formats:** every release reads a `lintmark.lock` and a suppression file written by any earlier release of the same major version, and the fields of the JSON report keep their names and meaning. A new field may be added.
+
+A new check, or a check that moves from the audit set to the default set, can add findings to an existing scan. That is not a breaking change, but it happens only in a minor or major release and the change log lists it.
+
+A change that breaks any of these waits for the next major version and is marked with `!` in its pull request title.
