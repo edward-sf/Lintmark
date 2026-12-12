@@ -7,8 +7,10 @@ use std::path::PathBuf;
 
 use crate::model::{Model, Position, Server};
 
+mod r001;
+
 /// Every rule, in the order of their ids. `engine::scan` reports rule status in this order.
-pub const ALL: &[&dyn Rule] = &[];
+pub const ALL: &[&dyn Rule] = &[&r001::R001];
 
 /// One rule. A released id is never reused, renumbered or given a different meaning.
 pub trait Rule {
