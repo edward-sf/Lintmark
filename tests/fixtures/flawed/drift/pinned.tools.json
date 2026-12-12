@@ -1,0 +1,74 @@
+{
+  "tools": [
+    {
+      "name": "convert_currency",
+      "title": "Convert currency",
+      "description": "Converts an amount from one currency to another at today's rate.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "amount": { "type": "number", "description": "The amount to convert.", "minimum": 0 },
+          "from": { "type": "string", "description": "The currency of the amount.", "pattern": "^[A-Z]{3}$" },
+          "to": { "type": "string", "description": "The currency to convert to.", "pattern": "^[A-Z]{3}$" }
+        },
+        "required": ["amount", "from", "to"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_currencies",
+      "title": "List currencies",
+      "description": "Lists the currencies that can be converted, by region.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "region": { "type": "string", "description": "The region to list.", "enum": ["africa", "americas", "asia", "europe", "oceania"] }
+        },
+        "required": ["region"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_rate",
+      "title": "Get exchange rate",
+      "description": "Returns today's exchange rate between two currencies.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": { "type": "string", "description": "The currency to convert from.", "pattern": "^[A-Z]{3}$" },
+          "to": { "type": "string", "description": "The currency to convert to.", "pattern": "^[A-Z]{3}$" }
+        },
+        "required": ["from", "to"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "round_amount",
+      "title": "Round amount",
+      "description": "Rounds an amount to the number of decimal places its currency uses.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "amount": { "type": "number", "description": "The amount to round." },
+          "currency": { "type": "string", "description": "The currency of the amount.", "pattern": "^[A-Z]{3}$" }
+        },
+        "required": ["amount", "currency"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "format_amount",
+      "title": "Format amount",
+      "description": "Formats an amount for display, for example 1.234,50 \u20ac or \u00a31,234.50.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "amount": { "type": "number", "description": "The amount to format." },
+          "currency": { "type": "string", "description": "The currency of the amount.", "pattern": "^[A-Z]{3}$" }
+        },
+        "required": ["amount", "currency"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

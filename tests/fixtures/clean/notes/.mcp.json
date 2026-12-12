@@ -1,0 +1,12 @@
+{
+  // A config that people edit by hand can hold a comment and a trailing comma.
+  "mcpServers": {
+    "notes": {
+      "command": "npx",
+      "args": ["-y", "@example/notes-mcp@2.3.1"],
+      "env": {
+        "NOTES_DIR": "${NOTES_DIR}",
+      },
+    },
+  },
+}

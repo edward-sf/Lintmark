@@ -13,3 +13,7 @@ include = ["/src/", "/tests/", "/docs/rules/", "/README.md", "/LICENSE*"]
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
+
+[dev-dependencies]
+# The parser ADR-0001 names for every input file; tests/fixture_index.rs checks the fixtures with it.
+jsonc-parser = "0.34.2"

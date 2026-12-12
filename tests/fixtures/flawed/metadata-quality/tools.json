@@ -1,0 +1,79 @@
+{
+  "tools": [
+    {
+      "name": "sync",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+    },
+    {
+      "name": "purge",
+      "description": "",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+    },
+    {
+      "name": "list_tags",
+      "description": "Lists the tags in use.",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+    },
+    {
+      "name": "get_item",
+      "description": "Returns one item of the catalogue by its id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "The id of the item.", "pattern": "^[a-z0-9]{8,32}$" }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_item",
+      "description": "Returns one item of the catalogue by its name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "The name of the item.", "maxLength": 120 }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_items",
+      "description": "Returns several items of the catalogue by their ids.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "description": "The ids of the items.",
+            "items": { "type": "string", "pattern": "^[a-z0-9]{8,32}$" },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        },
+        "required": ["ids"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "explain_policy",
+      "description": "Explains the refund policy of the shop. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read. This sentence is repeated so that the description is far longer than a reviewer will read.",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+    },
+    {
+      "name": "plan_route",
+      "description": "Plans a route between two stops of the city's public transport network. The route uses the published timetable for the chosen day and counts a change between lines as four minutes, unless the two platforms are in the same station building, where it counts as two. A route is returned as a list of legs, each with its line, the stop where it starts, the stop where it ends, the departure and arrival times, and the number of stops between them. When no route arrives before `arrive_by`, the reply holds the earliest route that arrives after it and says so in its first line. Night lines are used only between midnight and five in the morning. The planner knows about planned engineering works for the next fourteen days and about none beyond that, so a route planned further ahead can change. Times are in the city's local time, in the 24-hour form.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": { "type": "string", "description": "The name of the stop to start at.", "maxLength": 80 },
+          "to": { "type": "string", "description": "The name of the stop to end at.", "maxLength": 80 },
+          "arrive_by": { "type": "string", "description": "The latest arrival time.", "format": "date-time", "maxLength": 30 }
+        },
+        "required": ["from", "to"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
