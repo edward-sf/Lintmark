@@ -4,6 +4,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # One pull request for every action bump, so a bump that also needs dist-workspace.toml
+    # (AGENTS.md section 3) is fixed once a week at most.
+    groups:
+      github-actions:
+        patterns:
+          - "*"
     labels:
       - area:devops
     commit-message:
