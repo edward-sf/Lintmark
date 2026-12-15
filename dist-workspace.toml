@@ -29,6 +29,8 @@ github-attestations = true
 pr-run-mode = "skip"
 # .github/workflows/publish-crate.yml publishes the crate once the GitHub Release exists.
 publish-jobs = ["./publish-crate"]
+# Runs `cargo fetch --locked` before each build, since dist builds without `--locked`.
+github-build-setup = "../build-setup.yml"
 
 [dist.github-custom-job-permissions]
 publish-crate = { contents = "read" }

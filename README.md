@@ -28,7 +28,7 @@ gh attestation verify lintmark-x86_64-unknown-linux-musl.tar.xz --repo edward-sf
 tar -xJf lintmark-x86_64-unknown-linux-musl.tar.xz
 ```
 
-Then move `lintmark-x86_64-unknown-linux-musl/lintmark` to a directory on your `PATH`. On macOS, check the checksum with `shasum -a 256 -c` in place of `sha256sum -c`.
+Then move `lintmark-x86_64-unknown-linux-musl/lintmark` to a directory on your `PATH`. On macOS, the checksum check also warns that one line is improperly formatted, because the checksum file ends with a blank line; the line that ends in `OK` is the result. Where `sha256sum` is missing, use `shasum -a 256 -c`.
 
 ### From crates.io
 

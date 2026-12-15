@@ -1,0 +1,5 @@
+# Steps that cargo-dist puts before `dist build` in each build job of release.yml
+# (`github-build-setup` in dist-workspace.toml). dist builds without `--locked`, so this
+# fails the build when Cargo.lock does not match Cargo.toml, before anything is compiled.
+- name: Check that Cargo.lock is up to date
+  run: cargo fetch --locked
