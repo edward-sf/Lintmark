@@ -38,7 +38,7 @@ pub trait Rule {
 }
 
 /// How serious a finding is. The order is the order of seriousness: `Low < Medium < High`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, clap::ValueEnum)]
 pub enum Severity {
     Low,
     Medium,

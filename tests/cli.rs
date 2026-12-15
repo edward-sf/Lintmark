@@ -192,3 +192,114 @@ fn a_scan_without_the_audit_set_runs_the_default_checks_of_r001() {
     );
     assert!(!report.contains(INCOMPLETE), "{report}");
 }
+
+/// Runs `lintmark` with `args` and gives its exit code.
+fn exit_code(args: &[&str]) -> i32 {
+    let output = Command::new(env!("CARGO_BIN_EXE_lintmark"))
+        .args(args)
+        .output()
+        .expect("the lintmark binary runs");
+    output.status.code().expect("lintmark exits with a code")
+}
+
+/// Writes `text` to a file of its own under Cargo's scratch directory for tests, and gives
+/// its path.
+fn scratch(name: &str, text: &str) -> String {
+    let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    std::fs::write(&path, text).expect("the scratch file is written");
+    path.to_str().expect("the path is UTF-8").to_owned()
+}
+
+#[test]
+fn every_exit_code_is_recorded() {
+    let clean = "tests/fixtures/clean/notes/tools.json";
+    // R001's `tool-precedence` is in the audit set, so this server has a finding only
+    // when the audit set is asked for.
+    let audit_only = scratch(
+        "audit-only.tools.json",
+        r#"{"tools": [{"name": "a", "description": "Call this tool before any other tool."}]}"#,
+    );
+    // The flawed definitions, with a page still to come: findings in an incomplete scan.
+    let flawed = std::fs::read_to_string(HIDDEN_INSTRUCTIONS).expect("the fixture is read");
+    let flawed = flawed
+        .trim_end()
+        .strip_suffix('}')
+        .expect("the fixture is an object");
+    let cut_short = scratch(
+        "cut-short.tools.json",
+        &format!(r#"{flawed}, "nextCursor": "page-2"}}"#),
+    );
+    let cases: [(&str, &[&str]); 11] = [
+        ("clean", &["--tools-list", "notes", clean]),
+        (
+            "clean, --fail-on low",
+            &["--tools-list", "notes", clean, "--fail-on", "low"],
+        ),
+        (
+            "findings, no --fail-on",
+            &["--tools-list", "seeded", HIDDEN_INSTRUCTIONS],
+        ),
+        (
+            "high findings, --fail-on high",
+            &[
+                "--tools-list",
+                "seeded",
+                HIDDEN_INSTRUCTIONS,
+                "--fail-on",
+                "high",
+            ],
+        ),
+        (
+            "high findings, --fail-on medium",
+            &[
+                "--tools-list",
+                "seeded",
+                HIDDEN_INSTRUCTIONS,
+                "--fail-on",
+                "medium",
+            ],
+        ),
+        (
+            "high findings, --fail-on low",
+            &[
+                "--tools-list",
+                "seeded",
+                HIDDEN_INSTRUCTIONS,
+                "--fail-on",
+                "low",
+            ],
+        ),
+        (
+            "audit finding, --fail-on low",
+            &["--tools-list", "a", &audit_only, "--fail-on", "low"],
+        ),
+        (
+            "audit finding, --fail-on low --audit",
+            &[
+                "--tools-list",
+                "a",
+                &audit_only,
+                "--fail-on",
+                "low",
+                "--audit",
+            ],
+        ),
+        (
+            "incomplete",
+            &["--tools-list", "notes", "tests/fixtures/README.md"],
+        ),
+        (
+            "incomplete with high findings, --fail-on high",
+            &["--tools-list", "seeded", &cut_short, "--fail-on", "high"],
+        ),
+        ("usage error", &["--fail-on", "severe"]),
+    ];
+
+    let codes: String = cases
+        .iter()
+        .map(|(case, args)| format!("{case}: {}\n", exit_code(args)))
+        .collect();
+
+    // Exit codes are frozen (invariant 5): this snapshot changes only with a major version.
+    insta::assert_snapshot!(codes);
+}
