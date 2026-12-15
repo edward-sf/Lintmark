@@ -24,9 +24,9 @@ targets = [
     "aarch64-unknown-linux-musl",
     "x86_64-unknown-linux-musl",
 ]
-github-attestations = true
+github-attestations = false
 # The release workflow runs on a version tag only. Pull requests are checked by CI instead.
-pr-run-mode = "skip"
+pr-run-mode = "upload"
 # .github/workflows/publish-crate.yml publishes the crate once the GitHub Release exists.
 publish-jobs = ["./publish-crate"]
 # Runs `cargo fetch --locked` before each build, since dist builds without `--locked`.
