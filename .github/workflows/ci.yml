@@ -110,3 +110,29 @@ jobs:
 
       - name: Package the crate
         run: cargo package --locked
+
+  release-workflow:
+    name: Release workflow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # dist refuses to run when its version differs from cargo-dist-version in dist-workspace.toml.
+      - name: Install dist (verified SHA-256)
+        env:
+          DIST_VERSION: "0.34.0"
+          DIST_SHA256: "f274b9889e93333a52cdcab86b93ab04b875b8ef4eebc7f8589514e0aff827e6"
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/dist.tar.xz" \
+            "https://github.com/axodotdev/cargo-dist/releases/download/v${DIST_VERSION}/cargo-dist-x86_64-unknown-linux-musl.tar.xz"
+          echo "${DIST_SHA256}  ${RUNNER_TEMP}/dist.tar.xz" | sha256sum -c -
+          tar -xJ -C "$RUNNER_TEMP/bin" --strip-components=1 -f "$RUNNER_TEMP/dist.tar.xz"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Check that release.yml matches dist-workspace.toml
+        run: dist generate --mode=ci --check

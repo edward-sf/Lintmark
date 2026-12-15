@@ -1,0 +1,47 @@
+# Configuration for cargo-dist, which builds and publishes the releases (ADR-0001).
+# `dist generate` writes .github/workflows/release.yml from this file, and the `Release workflow`
+# check in CI fails when the two differ. Change this file and run `dist generate`; never edit
+# release.yml by hand.
+
+# cargo-dist's list of what to release, not a Cargo workspace: Lintmark stays one Cargo package.
+[workspace]
+members = ["cargo:."]
+
+[dist]
+# The version of cargo-dist that wrote release.yml and that the release jobs install. To change
+# it, `cargo install cargo-dist --version <version> --locked`, set it here, run `dist generate`,
+# and update DIST_VERSION and DIST_SHA256 in the `Release workflow` job of ci.yml.
+cargo-dist-version = "0.34.0"
+ci = "github"
+# Archives only: the README shows how to check one and install it by hand.
+installers = []
+# macOS, Windows, and statically linked Linux (musl), each on x86-64 and ARM64.
+targets = [
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "aarch64-pc-windows-msvc",
+    "x86_64-pc-windows-msvc",
+    "aarch64-unknown-linux-musl",
+    "x86_64-unknown-linux-musl",
+]
+github-attestations = true
+# The release workflow runs on a version tag only. Pull requests are checked by CI instead.
+pr-run-mode = "skip"
+# .github/workflows/publish-crate.yml publishes the crate once the GitHub Release exists.
+publish-jobs = ["./publish-crate"]
+# Runs `cargo fetch --locked` before each build, since dist builds without `--locked`.
+github-build-setup = "../build-setup.yml"
+
+[dist.github-custom-job-permissions]
+publish-crate = { contents = "read" }
+
+# By default cargo-dist builds Windows on ARM64 in an unpinned third-party container with an
+# unpinned pip install. GitHub's x64 Windows image has the ARM64 MSVC tools, so build it there.
+[dist.github-custom-runners]
+aarch64-pc-windows-msvc = "windows-2022"
+
+[dist.github-action-commits]
+"actions/checkout" = "3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
+"actions/upload-artifact" = "cf430e030ddbb5b0abf93d22962f4752f3646cd9" # v7.0.2
+"actions/download-artifact" = "9000827ccba6bdab643e8b6fd33ac0654aef8333" # v8.0.2
+"actions/attest" = "1e69f48acb82d1966a394da916b4c1698aa569d6" # v4.2.2

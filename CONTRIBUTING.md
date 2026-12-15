@@ -11,7 +11,7 @@ Where GitHub offers rulesets to this repository, the `main` branch is protected 
 - **Pull Requests required:** Direct pushes to `main` are blocked; every change lands via a PR.
 - **Linear history enforced:** Merge commits are disabled; **Squash & Merge** is the default (using the PR title as the commit subject), with Rebase & Merge available when multi-commit history is intentional.
 - **Force pushes & deletions blocked:** `main` cannot be force-pushed or deleted.
-- **Required status checks:** `PR Conventions`, `Secret scan`, and the eight checks of the `CI` workflow: `Format`, `Lint`, `Test (Linux)`, `Test (macOS)`, `Test (Windows)`, `Build`, `Audit` and `Package`. CodeQL analyses the Rust code and the workflow files on every pull request and reports to the Security tab; it is not a required check.
+- **Required status checks:** `PR Conventions`, `Secret scan`, and the nine checks of the `CI` workflow: `Format`, `Lint`, `Test (Linux)`, `Test (macOS)`, `Test (Windows)`, `Build`, `Audit`, `Package` and `Release workflow`. CodeQL analyses the Rust code and the workflow files on every pull request and reports to the Security tab; it is not a required check.
 - **Conversation resolution:** All PR review threads must be resolved prior to merge.
 - **Auto-delete head branches:** Merged PR branches are deleted automatically on GitHub.
 
@@ -147,3 +147,5 @@ From `v1.0.0`, within each major version:
 A new check, or a check that moves from the audit set to the default set, can add findings to an existing scan. That is not a breaking change, but it happens only in a minor or major release and the change log lists it.
 
 A change that breaks any of these waits for the next major version and is marked with `!` in its pull request title.
+
+A release starts from `main` once a pull request has set the new version in `Cargo.toml` and added its section to `CHANGELOG.md`. The owner pushes the tag `v<version>` to that commit, and the `Release` workflow, which `cargo-dist` generates from `dist-workspace.toml`, builds and attests the binaries, publishes them to GitHub Releases with the change log section as the release notes, and publishes the crate to crates.io.

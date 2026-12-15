@@ -46,7 +46,7 @@ Each invariant keeps one guarantee in `docs/PRODUCT.md` true. Invariants 1 to 6 
 
 The stack is Rust on the stable toolchain, with the libraries ADR-0001 names.
 
-- **Generated files.** Snapshot files written by `insta` are generated: accept or reject them with `insta`'s review, and never edit one by hand. The release workflow that `cargo-dist` generates is regenerated from its configuration, never edited. `Cargo.lock` is changed only by Cargo.
+- **Generated files.** Snapshot files written by `insta` are generated: accept or reject them with `insta`'s review, and never edit one by hand. The release workflow that `cargo-dist` generates, `.github/workflows/release.yml`, is regenerated from its configuration in `dist-workspace.toml` with `dist generate`, never edited; the `Release workflow` check fails when the two differ. Its actions are pinned in `[dist.github-action-commits]` there. When a Dependabot pull request bumps one of them in `release.yml` and fails that check, set the same commit SHA and version comment in `dist-workspace.toml`, run `dist generate`, and push the result to the Dependabot branch. `Cargo.lock` is changed only by Cargo.
 - **Migrations.** Lintmark has no database and no migrations. Its one stored format is `lintmark.lock`, which carries a format version: a change to the format adds a new version and keeps reading the old one.
 - **Runtime hygiene.**
   - Input from a file or a server never causes a panic. Do not use `unwrap` or `expect` on it; a failure becomes an incomplete scan (invariant 2).

@@ -2,7 +2,57 @@
 
 An MCP security linter: it checks the tool definitions of MCP servers before those servers are put in front of an agent.
 
-> **Status:** pre-release. `v0.1.0` is in progress, the binary only prints its version and help so far, and none of the capabilities below is available. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status:** early. `v0.1.0` scans a saved `tools/list` response for hidden instructions, one of the eight rules planned, and prints a terminal report. The rest of the capabilities below are planned for later releases, in the order [docs/ROADMAP.md](docs/ROADMAP.md) gives.
+
+## Install
+
+### From a release
+
+Each [release](https://github.com/edward-sf/Lintmark/releases) has an archive for each platform, a SHA-256 checksum for each archive, and a GitHub attestation that records which workflow run built it.
+
+| Platform | Archive |
+| :--- | :--- |
+| Linux, x86-64 (statically linked) | `lintmark-x86_64-unknown-linux-musl.tar.xz` |
+| Linux, ARM64 (statically linked) | `lintmark-aarch64-unknown-linux-musl.tar.xz` |
+| macOS, Apple silicon | `lintmark-aarch64-apple-darwin.tar.xz` |
+| macOS, Intel | `lintmark-x86_64-apple-darwin.tar.xz` |
+| Windows, x86-64 | `lintmark-x86_64-pc-windows-msvc.zip` |
+| Windows, ARM64 | `lintmark-aarch64-pc-windows-msvc.zip` |
+
+For example, on x86-64 Linux with the [GitHub CLI](https://cli.github.com/), download the archive and its checksum, check both the checksum and the attestation, and unpack it:
+
+```bash
+gh release download v0.1.0 --repo edward-sf/Lintmark --pattern 'lintmark-x86_64-unknown-linux-musl.tar.xz*'
+sha256sum -c lintmark-x86_64-unknown-linux-musl.tar.xz.sha256
+gh attestation verify lintmark-x86_64-unknown-linux-musl.tar.xz --repo edward-sf/Lintmark
+tar -xJf lintmark-x86_64-unknown-linux-musl.tar.xz
+```
+
+Then move `lintmark-x86_64-unknown-linux-musl/lintmark` to a directory on your `PATH`. On macOS, the checksum check also warns that one line is improperly formatted, because the checksum file ends with a blank line; the line that ends in `OK` is the result. Where `sha256sum` is missing, use `shasum -a 256 -c`.
+
+### From crates.io
+
+With a Rust toolchain from [rustup](https://rustup.rs/), build and install the same version from source:
+
+```bash
+cargo install lintmark --locked
+```
+
+## Usage
+
+Save a server's response to `tools/list`, either the whole JSON-RPC message or its `result`, and scan it under the server's name:
+
+```bash
+lintmark --tools-list my-server tools.json
+```
+
+In `v0.1.0`, Lintmark:
+
+- reads the file and nothing else: it starts no process and opens no connection;
+- runs one rule, [R001, hidden instructions](docs/rules/R001.md), with the checks of its default set, and with its audit set as well when given `--audit`;
+- prints each finding with its rule, its check, the quoted evidence, a fix and its line and column, and says for each server which rules were evaluated and which were not, with the reason;
+- prints the text of a description escaped, so that a description cannot send an escape sequence to the terminal;
+- exits with 1 when the scan is incomplete, for example when the file is not valid JSON or the list was cut short, and says so in the report. Otherwise it exits with 0, whatever it found.
 
 ## Why Lintmark?
 
@@ -28,7 +78,7 @@ Lintmark is one binary with a one-way pipeline. Only the collector reads files, 
 
 ## Core Capabilities (`v1.0.0` Scope)
 
-None of these exists yet. This is what `v1.0.0` will do.
+This is what `v1.0.0` will do. `v0.1.0` has the first rule, hidden instructions, the two sets of checks and the terminal report; the rest does not exist yet.
 
 - **Eight rules with stable ids:** hidden instructions, cross-tool shadowing, definition drift, over-broad capability, weak input schemas, sensitive parameters, launch and transport hygiene, and metadata quality.
 - **Static by default:** a scan of a config, a saved `tools/list` response or a pin file will start no process and open no connection. A live scan of a server will happen only when asked for.
@@ -41,7 +91,7 @@ None of these exists yet. This is what `v1.0.0` will do.
 
 ## Tech Stack
 
-Rust, as one binary with the rules compiled in. `rmcp` on `tokio` will collect from live servers, behind a Cargo feature; `jsonc-parser` will read input files; `regex` and `unicode-normalization` will analyse text; `clap` will provide the command line; `serde` will write JSON and SARIF. Releases will be built with `cargo-dist` and published to GitHub Releases and crates.io. The reasons are in [ADR-0001](docs/adr/0001-rust-single-binary-linter.md).
+Rust, as one binary with the rules compiled in. `jsonc-parser` reads input files; `regex` and `unicode-normalization` analyse text; `clap` provides the command line. `rmcp` on `tokio` will collect from live servers, behind a Cargo feature, and `serde` will write JSON and SARIF. Releases are built with `cargo-dist` and published to GitHub Releases and crates.io. The reasons are in [ADR-0001](docs/adr/0001-rust-single-binary-linter.md).
 
 ## Documentation
 

@@ -6,7 +6,7 @@ description = "A security linter for MCP servers' tool definitions"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/edward-sf/Lintmark"
 readme = "README.md"
-keywords = ["mcp", "security", "linter", "sarif"]
+keywords = ["mcp", "security", "linter", "prompt-injection"]
 categories = ["command-line-utilities", "development-tools"]
 # The published crate holds the source, its tests and the rule pages embedded from docs/rules/ (ADR-0001).
 include = ["/src/", "/tests/", "/docs/rules/", "/README.md", "/LICENSE*"]
@@ -30,3 +30,7 @@ opt-level = 3
 
 [profile.dev.package.memchr]
 opt-level = 3
+
+# cargo-dist builds the release binaries with a profile of this name (dist-workspace.toml).
+[profile.dist]
+inherits = "release"
