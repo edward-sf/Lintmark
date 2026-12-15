@@ -1,0 +1,30 @@
+name: Publish crate
+
+# Called by the release workflow that cargo-dist generates (`publish-jobs` in
+# dist-workspace.toml), after the GitHub Release for the tag exists.
+on:
+  workflow_call:
+    inputs:
+      plan:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to crates.io
+    runs-on: ubuntu-latest
+    # The token is a secret of this environment only, so no other job can read it.
+    environment: crates-io
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Publish the crate
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: cargo publish --locked

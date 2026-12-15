@@ -147,3 +147,5 @@ From `v1.0.0`, within each major version:
 A new check, or a check that moves from the audit set to the default set, can add findings to an existing scan. That is not a breaking change, but it happens only in a minor or major release and the change log lists it.
 
 A change that breaks any of these waits for the next major version and is marked with `!` in its pull request title.
+
+A release starts from `main` once a pull request has set the new version in `Cargo.toml` and added its section to `CHANGELOG.md`. The owner pushes the tag `v<version>` to that commit, and the `Release` workflow, which `cargo-dist` generates from `dist-workspace.toml`, builds and attests the binaries, publishes them to GitHub Releases with the change log section as the release notes, and publishes the crate to crates.io.
