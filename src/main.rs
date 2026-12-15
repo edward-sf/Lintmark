@@ -34,7 +34,18 @@ struct Cli {
     /// Also run the audit set: checks that are worth reading and too noisy to fail a build on
     #[arg(long)]
     audit: bool,
+
+    /// Exit with 1 when a reported finding is of SEVERITY or more serious
+    #[arg(long, value_name = "SEVERITY")]
+    fail_on: Option<rules::Severity>,
 }
+
+/// The exit code of a scan that reported a finding at or above `--fail-on`. A scan that is
+/// complete and meets no threshold exits with 0, and clap exits with 2 on a usage error.
+/// Exit codes are frozen (invariant 5).
+const FINDINGS: u8 = 1;
+/// The exit code of an incomplete scan, which outranks `FINDINGS` (invariant 2).
+const INCOMPLETE: u8 = 3;
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
@@ -45,10 +56,16 @@ fn main() -> ExitCode {
     let scan = engine::scan(rules::ALL, &model, cli.audit);
     let report = terminal::report(&scan, &model);
     let written = io::stdout().write_all(report.as_bytes());
-    // An incomplete scan, or a report that could not be written, never exits as a success.
-    // Which codes a scan exits with, and what findings do to them, is for `--fail-on` (#16).
+    // The audit set's findings are in the scan only when `--audit` asked for them.
+    let failed = cli.fail_on.is_some_and(|threshold| {
+        (scan.servers.iter().flat_map(|server| &server.findings))
+            .any(|finding| finding.severity >= threshold)
+    });
+    // A report that could not be written leaves the scan unread, as an incomplete one does.
     if scan.incomplete || written.is_err() {
-        ExitCode::FAILURE
+        ExitCode::from(INCOMPLETE)
+    } else if failed {
+        ExitCode::from(FINDINGS)
     } else {
         ExitCode::SUCCESS
     }

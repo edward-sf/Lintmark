@@ -1,0 +1,15 @@
+---
+source: tests/cli.rs
+expression: codes
+---
+clean: 0
+clean, --fail-on low: 0
+findings, no --fail-on: 0
+high findings, --fail-on high: 1
+high findings, --fail-on medium: 1
+high findings, --fail-on low: 1
+audit finding, --fail-on low: 0
+audit finding, --fail-on low --audit: 1
+incomplete: 3
+incomplete with high findings, --fail-on high: 3
+usage error: 2

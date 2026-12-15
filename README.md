@@ -54,6 +54,19 @@ In `v0.1.0`, Lintmark:
 - prints the text of a description escaped, so that a description cannot send an escape sequence to the terminal;
 - exits with 1 when the scan is incomplete, for example when the file is not valid JSON or the list was cut short, and says so in the report. Otherwise it exits with 0, whatever it found.
 
+### Exit codes
+
+From `v0.2.0`, `--fail-on <low|medium|high>` makes a scan fail on a finding of that severity or a more serious one. A finding of the audit set counts only when `--audit` asked for it. The exit code is the same whatever the output format:
+
+| Code | Meaning |
+| :--- | :--- |
+| 0 | The scan is complete, and no reported finding meets `--fail-on`. Without `--fail-on`, a complete scan exits 0 whatever it found. |
+| 1 | The scan is complete, and a reported finding meets `--fail-on`. |
+| 2 | The command line is not valid, and nothing was scanned. |
+| 3 | The scan is incomplete: an input could not be read or parsed, a list was cut short, no rule was evaluated for a server, or the report could not be written. This code outranks 1, so a scan that did not finish is never read as a pass or as an ordinary failure. |
+
+In `v0.1.0`, an incomplete scan exited with 1 and there was no `--fail-on`. These codes are recorded by a snapshot test and, from `v1.0.0`, change only in a major version.
+
 ## Why Lintmark?
 
 Agents treat a tool's description as trusted instructions, and nothing checks that text before it reaches the model. A server can hide instructions in a description, take a raw shell command as a parameter, or change a tool after a user approved it, and the person who approved it is never told.
@@ -85,7 +98,7 @@ This is what `v1.0.0` will do. `v0.1.0` has the first rule, hidden instructions,
 - **A pin file:** `lintmark.lock` will record each approved tool's whole definition in the repository. A re-pin will be reviewed as a diff, and a scan will say which field of which tool changed.
 - **Two sets of checks:** a default set that a build can fail on, holding only checks measured to be wrong fewer than one time in ten on real servers, and an audit set for reviewing one untrusted server by hand.
 - **Three outputs:** a terminal report, JSON, and SARIF 2.1.0 for GitHub code scanning. Every report will say which rules ran and which did not.
-- **A CI contract:** `--fail-on <severity>` will set the exit code, and an incomplete scan will have a code of its own, so that a scan that did not run is never read as clean.
+- **A CI contract:** `--fail-on <severity>` sets the exit code, and an incomplete scan has a code of its own, so that a scan that did not run is never read as clean.
 - **A GitHub Action** that will run a chosen version, upload the SARIF file and then fail the job.
 - **A documentation page for every rule,** with the measured false-positive rate of each of its checks.
 
