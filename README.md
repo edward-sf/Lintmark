@@ -54,6 +54,10 @@ In `v0.1.0`, Lintmark:
 - prints the text of a description escaped, so that a description cannot send an escape sequence to the terminal;
 - exits with 1 when the scan is incomplete, for example when the file is not valid JSON or the list was cut short, and says so in the report. Otherwise it exits with 0, whatever it found.
 
+### JSON
+
+`--format json` writes the same report as JSON for a program to read, with the same exit code. For the same input it writes the same bytes on every system. The format is in [docs/json-report.md](docs/json-report.md).
+
 ### Exit codes
 
 From `v0.2.0`, `--fail-on <low|medium|high>` makes a scan fail on a finding of that severity or a more serious one. A finding of the audit set counts only when `--audit` asked for it. The exit code is the same whatever the output format:
@@ -104,7 +108,7 @@ This is what `v1.0.0` will do. `v0.1.0` has the first rule, hidden instructions,
 
 ## Tech Stack
 
-Rust, as one binary with the rules compiled in. `jsonc-parser` reads input files; `regex` and `unicode-normalization` analyse text; `clap` provides the command line. `rmcp` on `tokio` will collect from live servers, behind a Cargo feature, and `serde` will write JSON and SARIF. Releases are built with `cargo-dist` and published to GitHub Releases and crates.io. The reasons are in [ADR-0001](docs/adr/0001-rust-single-binary-linter.md).
+Rust, as one binary with the rules compiled in. `jsonc-parser` reads input files; `regex` and `unicode-normalization` analyse text; `clap` provides the command line. `rmcp` on `tokio` will collect from live servers, behind a Cargo feature, and `serde` writes JSON and will write SARIF. Releases are built with `cargo-dist` and published to GitHub Releases and crates.io. The reasons are in [ADR-0001](docs/adr/0001-rust-single-binary-linter.md).
 
 ## Documentation
 

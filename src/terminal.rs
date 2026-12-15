@@ -78,7 +78,7 @@ fn summary(server: &ServerResult) -> String {
         ),
         format!(
             "  Highest severity: {}",
-            severities().max().map_or("none", name)
+            severities().max().map_or("none", Severity::name)
         ),
         if server.rules.is_empty() {
             "  Rules: none".to_string()
@@ -118,7 +118,7 @@ fn finding(server: &str, finding: &Finding) -> String {
     [
         format!(
             "  [{}] {} {} ({set} set)",
-            name(finding.severity),
+            finding.severity.name(),
             finding.rule,
             finding.check.name
         ),
@@ -129,14 +129,6 @@ fn finding(server: &str, finding: &Finding) -> String {
         format!("    Location: {location}"),
     ]
     .join("\n")
-}
-
-fn name(severity: Severity) -> &'static str {
-    match severity {
-        Severity::Low => "low",
-        Severity::Medium => "medium",
-        Severity::High => "high",
-    }
 }
 
 /// A file, and a place in it when there is one. The path is written as it was given, with

@@ -1,0 +1,47 @@
+---
+source: tests/cli.rs
+expression: report
+---
+{
+  "incomplete": true,
+  "reasons": [
+    {
+      "reason": "not-json",
+      "path": "json-not-json.tools.json",
+      "line": 1,
+      "column": 12,
+      "detail": "Unexpected close brace",
+      "first": null,
+      "server": null
+    },
+    {
+      "reason": "no-rule-evaluated",
+      "path": null,
+      "line": null,
+      "column": null,
+      "detail": null,
+      "first": null,
+      "server": "broken"
+    }
+  ],
+  "servers": [
+    {
+      "name": "broken",
+      "score": {
+        "findings": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "highest": null
+      },
+      "rules": [
+        {
+          "rule": "R001",
+          "status": "not-evaluated",
+          "reason": "no-definitions"
+        }
+      ],
+      "findings": []
+    }
+  ]
+}

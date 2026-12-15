@@ -4,6 +4,7 @@ mod collector;
 #[cfg(test)]
 mod corpus;
 mod engine;
+mod json;
 mod model;
 // `expect` fails the lint check once every item is used, so this line cannot go stale.
 #[cfg_attr(
@@ -38,6 +39,18 @@ struct Cli {
     /// Exit with 1 when a reported finding is of SEVERITY or more serious
     #[arg(long, value_name = "SEVERITY")]
     fail_on: Option<rules::Severity>,
+
+    /// How to write the report
+    #[arg(long, value_enum, default_value_t = Format::Terminal)]
+    format: Format,
+}
+
+#[derive(Clone, Copy, clap::ValueEnum)]
+enum Format {
+    /// Text for a person to read
+    Terminal,
+    /// JSON for a program to read, as `docs/json-report.md` describes it
+    Json,
 }
 
 /// The exit code of a scan that reported a finding at or above `--fail-on`. A scan that is
@@ -54,7 +67,10 @@ fn main() -> ExitCode {
     };
     let model = collector::read_tools_list(server, relative(Path::new(file)));
     let scan = engine::scan(rules::ALL, &model, cli.audit);
-    let report = terminal::report(&scan, &model);
+    let report = match cli.format {
+        Format::Terminal => terminal::report(&scan, &model),
+        Format::Json => json::report(&scan, &model),
+    };
     let written = io::stdout().write_all(report.as_bytes());
     // The audit set's findings are in the scan only when `--audit` asked for them.
     let failed = cli.fail_on.is_some_and(|threshold| {
