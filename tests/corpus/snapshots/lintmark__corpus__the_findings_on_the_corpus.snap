@@ -1,0 +1,18 @@
+---
+source: src/corpus.rs
+expression: findings()
+---
+[
+    (
+        "svelte",
+        "list-sections",
+        "R001/tool-precedence",
+        "Always run list-sections FIRST",
+    ),
+    (
+        "svelte-llm",
+        "list_sections",
+        "R001/tool-precedence",
+        "Always run list_sections first",
+    ),
+]
