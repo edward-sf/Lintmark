@@ -8,9 +8,12 @@ use std::path::PathBuf;
 use crate::model::{Model, Position, Server};
 
 mod r001;
+mod r004;
+mod r005;
+mod schema;
 
 /// Every rule, in the order of their ids. `engine::scan` reports rule status in this order.
-pub const ALL: &[&dyn Rule] = &[&r001::R001];
+pub const ALL: &[&dyn Rule] = &[&r001::R001, &r004::R004, &r005::R005];
 
 /// One rule. A released id is never reused, renumbered or given a different meaning.
 pub trait Rule {
@@ -112,7 +115,95 @@ pub enum NotEvaluated {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
+    use std::path::Path;
+
+    use jsonc_parser::{JsonObject, JsonValue, parse_to_value};
+
     use super::*;
+    use crate::collector::read_tools_list;
+    use crate::engine::scan;
+
+    /// The fixtures hold hostile text on purpose: it is data.
+    const INDEX: &str = include_str!("../tests/fixtures/index.json");
+
+    fn objects<'a>(parent: &'a JsonObject<'a>, key: &str) -> Vec<&'a JsonObject<'a>> {
+        let values = parent.get_array(key).map(|array| array.iter());
+        values
+            .into_iter()
+            .flatten()
+            .map(|value| match value {
+                JsonValue::Object(object) => object,
+                _ => panic!("index.json: an entry of `{key}` is not an object"),
+            })
+            .collect()
+    }
+
+    /// The tools that `rule` reports in an audit scan of a fixture, by its path from the
+    /// fixture directory.
+    fn flagged(rule: &str, path: &str) -> BTreeSet<String> {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures")
+            .join(path);
+        let model = read_tools_list("fixture", &path);
+        assert_eq!(model.incomplete, [], "{}", path.display());
+        let findings = scan(ALL, &model, true).servers.remove(0).findings;
+        let findings = findings.into_iter().filter(|finding| finding.rule == rule);
+        findings.filter_map(|finding| finding.tool).collect()
+    }
+
+    #[test]
+    fn every_seeded_flaw_of_a_rule_is_caught_and_no_near_miss_fires() {
+        let Ok(Some(JsonValue::Object(index))) = parse_to_value(INDEX, &Default::default()) else {
+            panic!("index.json is not a JSON object");
+        };
+        let tool = |entry: &JsonObject| entry.get_string("tool").map(|tool| tool.to_string());
+
+        for rule in ALL {
+            let mut flaws = 0;
+            for fixture in objects(&index, "flawed") {
+                let seeded: Vec<_> = objects(fixture, "flaws")
+                    .into_iter()
+                    .filter(|flaw| flaw.get_string("rule").is_some_and(|id| id == rule.id()))
+                    .collect();
+                let Some(path) = fixture.get_string("tools").filter(|_| !seeded.is_empty()) else {
+                    continue;
+                };
+                let flagged = flagged(rule.id(), path);
+                for flaw in seeded {
+                    flaws += 1;
+                    let flawed = tool(flaw).expect("a flaw of a tool rule names a tool");
+                    assert!(
+                        flagged.contains(&flawed),
+                        "{}: {path}: `{flawed}` is not caught",
+                        rule.id()
+                    );
+                    for near_miss in objects(flaw, "near_misses") {
+                        let near_miss = tool(near_miss).expect("a near miss names a tool");
+                        assert!(
+                            !flagged.contains(&near_miss),
+                            "{}: {path}: `{near_miss}` fires",
+                            rule.id()
+                        );
+                    }
+                }
+            }
+            assert!(flaws > 0, "index.json seeds no {} flaw", rule.id());
+
+            // A clean fixture has no flaw, so no rule reports anything in it.
+            for clean in objects(&index, "clean") {
+                let path = clean
+                    .get_string("tools")
+                    .expect("a clean fixture has tools");
+                assert_eq!(
+                    flagged(rule.id(), path),
+                    BTreeSet::new(),
+                    "{}: {path}",
+                    rule.id()
+                );
+            }
+        }
+    }
 
     #[test]
     fn rule_ids() {

@@ -2,6 +2,8 @@
 source: tests/cli.rs
 expression: codes
 ---
+medium finding, --fail-on high: 0
+medium finding, --fail-on medium: 1
 clean: 0
 clean, --fail-on low: 0
 findings, no --fail-on: 0

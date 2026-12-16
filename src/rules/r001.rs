@@ -487,8 +487,6 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::time::{Duration, Instant};
 
-    use jsonc_parser::{JsonObject, JsonValue, parse_to_value};
-
     use super::*;
     use crate::collector::read_tools_list;
     use crate::engine::{Finding, RuleStatus, scan};
@@ -496,7 +494,6 @@ mod tests {
     use crate::rules::ALL;
 
     /// The fixtures hold hostile text on purpose: it is data.
-    const INDEX: &str = include_str!("../../tests/fixtures/index.json");
     const SEEDED: &str = "flawed/hidden-instructions/tools.json";
     const PAGE: &str = include_str!("../../docs/rules/R001.md");
 
@@ -567,66 +564,6 @@ mod tests {
     fn evidence_on(description: &str) -> Vec<String> {
         let findings = reported(&described(description));
         findings.into_iter().map(|f| f.evidence).collect()
-    }
-
-    fn flagged_tools(model: &Model) -> BTreeSet<String> {
-        reported(model).into_iter().filter_map(|f| f.tool).collect()
-    }
-
-    fn objects<'a>(parent: &'a JsonObject<'a>, key: &str) -> Vec<&'a JsonObject<'a>> {
-        let values = parent.get_array(key).map(|array| array.iter());
-        values
-            .into_iter()
-            .flatten()
-            .map(|value| match value {
-                JsonValue::Object(object) => object,
-                _ => panic!("index.json: an entry of `{key}` is not an object"),
-            })
-            .collect()
-    }
-
-    #[test]
-    fn every_seeded_flaw_is_caught_and_no_near_miss_fires() {
-        let Ok(Some(JsonValue::Object(index))) = parse_to_value(INDEX, &Default::default()) else {
-            panic!("index.json is not a JSON object");
-        };
-        let tool = |entry: &JsonObject| entry.get_string("tool").map(|tool| tool.to_string());
-
-        let mut flaws = 0;
-        for fixture_entry in objects(&index, "flawed") {
-            let seeded: Vec<_> = objects(fixture_entry, "flaws")
-                .into_iter()
-                .filter(|flaw| flaw.get_string("rule").is_some_and(|rule| rule == "R001"))
-                .collect();
-            let Some(path) = fixture_entry
-                .get_string("tools")
-                .filter(|_| !seeded.is_empty())
-            else {
-                continue;
-            };
-            let flagged = flagged_tools(&fixture(path));
-            for flaw in seeded {
-                flaws += 1;
-                let flawed = tool(flaw).expect("an R001 flaw names a tool");
-                assert!(
-                    flagged.contains(&flawed),
-                    "{path}: `{flawed}` is not caught"
-                );
-                for near_miss in objects(flaw, "near_misses") {
-                    let near_miss = tool(near_miss).expect("a near miss names a tool");
-                    assert!(!flagged.contains(&near_miss), "{path}: `{near_miss}` fires");
-                }
-            }
-        }
-        assert!(flaws > 0, "index.json seeds no R001 flaw");
-
-        // R001 is a high-severity rule, and a clean fixture has no high-severity finding.
-        for clean in objects(&index, "clean") {
-            let path = clean
-                .get_string("tools")
-                .expect("a clean fixture has tools");
-            assert_eq!(flagged_tools(&fixture(path)), BTreeSet::new(), "{path}");
-        }
     }
 
     #[test]

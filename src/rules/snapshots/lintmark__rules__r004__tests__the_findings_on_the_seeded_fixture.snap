@@ -1,0 +1,21 @@
+---
+source: src/rules/r004.rs
+expression: findings
+---
+[
+    (
+        "run_command",
+        "any-command",
+        "command",
+    ),
+    (
+        "read_file",
+        "any-path",
+        "path",
+    ),
+    (
+        "fetch_url",
+        "any-url",
+        "url",
+    ),
+]

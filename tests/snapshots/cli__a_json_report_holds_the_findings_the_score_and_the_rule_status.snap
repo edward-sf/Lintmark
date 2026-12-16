@@ -20,6 +20,16 @@ expression: report
           "rule": "R001",
           "status": "evaluated",
           "reason": null
+        },
+        {
+          "rule": "R004",
+          "status": "evaluated",
+          "reason": null
+        },
+        {
+          "rule": "R005",
+          "status": "evaluated",
+          "reason": null
         }
       ],
       "findings": [

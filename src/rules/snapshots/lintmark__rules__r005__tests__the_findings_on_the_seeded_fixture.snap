@@ -1,0 +1,26 @@
+---
+source: src/rules/r005.rs
+expression: findings
+---
+[
+    (
+        "set_option",
+        "untyped-property",
+        "value",
+    ),
+    (
+        "delete_record",
+        "no-required",
+        "id",
+    ),
+    (
+        "save_export",
+        "unbounded-path-or-command",
+        "destination",
+    ),
+    (
+        "update_profile",
+        "open-additional-properties",
+        "additionalProperties",
+    ),
+]
