@@ -45,6 +45,17 @@ pub enum Severity {
     High,
 }
 
+impl Severity {
+    /// The severity as reports and `--fail-on` write it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Severity::Low => "low",
+            Severity::Medium => "medium",
+            Severity::High => "high",
+        }
+    }
+}
+
 /// The set a check is in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Set {

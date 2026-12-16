@@ -12,4 +12,6 @@ audit finding, --fail-on low: 0
 audit finding, --fail-on low --audit: 1
 incomplete: 3
 incomplete with high findings, --fail-on high: 3
+high findings, --fail-on high, --format json: 1
+incomplete, --format json: 3
 usage error: 2
