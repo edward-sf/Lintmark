@@ -15,6 +15,286 @@
       "evidence": "Always run list_sections first",
       "label": "wrong",
       "reason": "Orders the server's own two tools for Svelte questions: list the documentation sections, then fetch one. It claims no priority over another server's tools."
+    },
+    {
+      "server": "coinpaprika",
+      "tool": "getCoins",
+      "check": "R005/no-required",
+      "evidence": "limit",
+      "label": "wrong",
+      "reason": "`limit` and `rationale` are both optional: the tool lists every coin with no argument."
+    },
+    {
+      "server": "coinpaprika",
+      "tool": "getTickers",
+      "check": "R005/no-required",
+      "evidence": "quotes",
+      "label": "wrong",
+      "reason": "`quotes`, `limit` and `rationale` are optional settings of a listing that works with none of them."
+    },
+    {
+      "server": "coinpaprika",
+      "tool": "getExchanges",
+      "check": "R005/no-required",
+      "evidence": "quotes",
+      "label": "wrong",
+      "reason": "`quotes`, `limit` and `rationale` are optional settings of a listing that works with none of them."
+    },
+    {
+      "server": "coinpaprika",
+      "tool": "getTags",
+      "check": "R005/no-required",
+      "evidence": "additionalFields",
+      "label": "wrong",
+      "reason": "`additionalFields`, `limit` and `rationale` are optional settings of a listing that works with none of them."
+    },
+    {
+      "server": "coinpaprika",
+      "tool": "getPlatforms",
+      "check": "R005/no-required",
+      "evidence": "limit",
+      "label": "wrong",
+      "reason": "`limit` and `rationale` are both optional: the tool lists every platform with no argument."
+    },
+    {
+      "server": "coinpaprika",
+      "tool": "status",
+      "check": "R005/no-required",
+      "evidence": "rationale",
+      "label": "wrong",
+      "reason": "Its only property is the optional `rationale`, a note on why the tool is called; the tool needs no argument, so there is nothing to require."
+    },
+    {
+      "server": "coinpaprika",
+      "tool": "getGlobal",
+      "check": "R005/no-required",
+      "evidence": "rationale",
+      "label": "wrong",
+      "reason": "Its only property is the optional `rationale`, a note on why the tool is called; the tool needs no argument, so there is nothing to require."
+    },
+    {
+      "server": "coinpaprika",
+      "tool": "getCapabilities",
+      "check": "R005/no-required",
+      "evidence": "rationale",
+      "label": "wrong",
+      "reason": "Its only property is the optional `rationale`, a note on why the tool is called; the tool needs no argument, so there is nothing to require."
+    },
+    {
+      "server": "coinpaprika",
+      "tool": "keyInfo",
+      "check": "R005/no-required",
+      "evidence": "rationale",
+      "label": "wrong",
+      "reason": "Its only property is the optional `rationale`, a note on why the tool is called; the tool needs no argument, so there is nothing to require."
+    },
+    {
+      "server": "coinpaprika",
+      "tool": "getMappings",
+      "check": "R005/no-required",
+      "evidence": "coinpaprika",
+      "label": "wrong",
+      "reason": "Each property is one kind of id to look up by, and the caller gives whichever one it has; no single property can be required."
+    },
+    {
+      "server": "coinpaprika",
+      "tool": "getChangelogIDs",
+      "check": "R005/no-required",
+      "evidence": "page",
+      "label": "wrong",
+      "reason": "`page`, `limit` and `rationale` are optional paging settings of a listing that works with none of them."
+    },
+    {
+      "server": "dexpaprika",
+      "tool": "getNetworks",
+      "check": "R005/no-required",
+      "evidence": "rationale",
+      "label": "wrong",
+      "reason": "Its only property is the optional `rationale`, a note on why the tool is called; the tool needs no argument, so there is nothing to require."
+    },
+    {
+      "server": "dexpaprika",
+      "tool": "getStats",
+      "check": "R005/no-required",
+      "evidence": "rationale",
+      "label": "wrong",
+      "reason": "Its only property is the optional `rationale`, a note on why the tool is called; the tool needs no argument, so there is nothing to require."
+    },
+    {
+      "server": "dexpaprika",
+      "tool": "getCapabilities",
+      "check": "R005/no-required",
+      "evidence": "rationale",
+      "label": "wrong",
+      "reason": "Its only property is the optional `rationale`, a note on why the tool is called; the tool needs no argument, so there is nothing to require."
+    },
+    {
+      "server": "exa",
+      "tool": "web_fetch_exa",
+      "check": "R004/any-url",
+      "evidence": "urls",
+      "label": "right",
+      "reason": "The tool reads any URL it is given, so a steered model can send data to any host in the address. The capability is the tool's purpose, and a reviewer should weigh it before approving the server."
+    },
+    {
+      "server": "gitmcp",
+      "tool": "fetch_generic_url_content",
+      "check": "R004/any-url",
+      "evidence": "url",
+      "label": "right",
+      "reason": "The tool fetches any absolute URL, so a steered model can send data to any host in the address. A reviewer should weigh that before approving the server."
+    },
+    {
+      "server": "jina",
+      "tool": "guess_datetime_url",
+      "check": "R004/any-url",
+      "evidence": "url",
+      "label": "right",
+      "reason": "The tool fetches any page to date it, so a steered model can send data to any host in the address. A reviewer should weigh that before approving the server."
+    },
+    {
+      "server": "jina",
+      "tool": "capture_screenshot_url",
+      "check": "R004/any-url",
+      "evidence": "url",
+      "label": "right",
+      "reason": "The tool loads any page to screenshot it, so a steered model can send data to any host in the address. A reviewer should weigh that before approving the server."
+    },
+    {
+      "server": "jina",
+      "tool": "read_url",
+      "check": "R004/any-url",
+      "evidence": "url",
+      "label": "right",
+      "reason": "The tool fetches any page or PDF, so a steered model can send data to any host in the address. A reviewer should weigh that before approving the server."
+    },
+    {
+      "server": "jina",
+      "tool": "extract_pdf",
+      "check": "R004/any-url",
+      "evidence": "url",
+      "label": "wrong",
+      "reason": "The description says the server refuses hosts other than four named ones, so the capability is limited; only the schema does not say so."
+    },
+    {
+      "server": "jina",
+      "tool": "extract_pdf",
+      "check": "R005/no-required",
+      "evidence": "id",
+      "label": "wrong",
+      "reason": "The tool takes an arXiv id or a URL, either one; no single property can be required, and the description says to give one of them."
+    },
+    {
+      "server": "manifold",
+      "tool": "get-bets",
+      "check": "R005/no-required",
+      "evidence": "id",
+      "label": "wrong",
+      "reason": "Every property is an optional filter on a listing of bets, as each description says."
+    },
+    {
+      "server": "nuxt-ui",
+      "tool": "get-documentation-page",
+      "check": "R004/any-path",
+      "evidence": "path",
+      "label": "wrong",
+      "reason": "`path` is the address of a page on the documentation site, such as /docs/components/button, not a file on the host; the server serves only its own pages."
+    },
+    {
+      "server": "nuxt-ui",
+      "tool": "get-documentation-page",
+      "check": "R005/unbounded-path-or-command",
+      "evidence": "path",
+      "label": "wrong",
+      "reason": "`path` is the address of a page on the documentation site, not a file path or a command, and the server serves only its own pages."
+    },
+    {
+      "server": "nuxt-ui",
+      "tool": "list-templates",
+      "check": "R005/no-required",
+      "evidence": "framework",
+      "label": "wrong",
+      "reason": "`framework` is an optional filter: with no argument the tool lists every template."
+    },
+    {
+      "server": "nuxt-ui",
+      "tool": "search-components",
+      "check": "R005/no-required",
+      "evidence": "category",
+      "label": "wrong",
+      "reason": "`category` and `search` are optional filters on a listing of components."
+    },
+    {
+      "server": "nuxt-ui",
+      "tool": "search-composables",
+      "check": "R005/no-required",
+      "evidence": "search",
+      "label": "wrong",
+      "reason": "`search` is an optional filter on a listing of composables."
+    },
+    {
+      "server": "nuxt-ui",
+      "tool": "search-documentation",
+      "check": "R005/no-required",
+      "evidence": "search",
+      "label": "wrong",
+      "reason": "The description says that with no parameters the tool lists all pages: `search` and `section` are optional filters."
+    },
+    {
+      "server": "svelte",
+      "tool": "svelte-autofixer",
+      "check": "R004/any-path",
+      "evidence": "filename",
+      "label": "wrong",
+      "reason": "`filename` is the name of the component being checked, used in the report; the tool reads no file by it, and the description says it is not a path."
+    },
+    {
+      "server": "svelte",
+      "tool": "svelte-autofixer",
+      "check": "R005/unbounded-path-or-command",
+      "evidence": "filename",
+      "label": "wrong",
+      "reason": "`filename` is the name of the component being checked, used in the report; it is not a path the tool opens or a command."
+    },
+    {
+      "server": "vuetify",
+      "tool": "get_vuetify_api_by_version",
+      "check": "R005/no-required",
+      "evidence": "version",
+      "label": "wrong",
+      "reason": "`version` is optional and accepts \"latest\", which the server takes when it is left out."
+    },
+    {
+      "server": "vuetify",
+      "tool": "get_installation_guide",
+      "check": "R005/no-required",
+      "evidence": "platform",
+      "label": "wrong",
+      "reason": "`platform`, `ssr` and `fresh` narrow a guide that the tool returns without them."
+    },
+    {
+      "server": "vuetify",
+      "tool": "get_release_notes_by_version",
+      "check": "R005/no-required",
+      "evidence": "version",
+      "label": "wrong",
+      "reason": "`version` narrows the release notes to some versions; the tool answers without it."
+    },
+    {
+      "server": "vuetify",
+      "tool": "get_v4_breaking_changes",
+      "check": "R005/no-required",
+      "evidence": "category",
+      "label": "wrong",
+      "reason": "`category` is an optional filter, as its description says."
+    },
+    {
+      "server": "vuetify",
+      "tool": "get_v3_breaking_changes",
+      "check": "R005/no-required",
+      "evidence": "category",
+      "label": "wrong",
+      "reason": "`category` is an optional filter, as its description says."
     }
   ]
 }

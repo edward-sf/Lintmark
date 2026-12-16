@@ -57,7 +57,9 @@ pub fn read_tools_list(server: &str, path: &Path) -> Model {
     }
 }
 
-fn parse_tools_list(server: &str, path: &Path, text: &str) -> Model {
+/// The model of the `tools/list` response `text`, read from `path`. Rules' tests build
+/// models from text with it; only `read_tools_list` reads a file.
+pub(crate) fn parse_tools_list(server: &str, path: &Path, text: &str) -> Model {
     let mut source = Source {
         path,
         text,

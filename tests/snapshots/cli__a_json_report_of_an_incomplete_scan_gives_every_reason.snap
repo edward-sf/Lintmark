@@ -39,6 +39,16 @@ expression: report
           "rule": "R001",
           "status": "not-evaluated",
           "reason": "no-definitions"
+        },
+        {
+          "rule": "R004",
+          "status": "not-evaluated",
+          "reason": "no-definitions"
+        },
+        {
+          "rule": "R005",
+          "status": "not-evaluated",
+          "reason": "no-definitions"
         }
       ],
       "findings": []

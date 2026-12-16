@@ -229,7 +229,17 @@ fn every_exit_code_is_recorded() {
         "cut-short.tools.json",
         &format!(r#"{flawed}, "nextCursor": "page-2"}}"#),
     );
-    let cases: [(&str, &[&str]); 13] = [
+    // R004 reports one medium-severity finding here in a default scan.
+    let medium = "tests/fixtures/flawed/broad-capability/tools.json";
+    let cases: [(&str, &[&str]); 15] = [
+        (
+            "medium finding, --fail-on high",
+            &["--tools-list", "broad", medium, "--fail-on", "high"],
+        ),
+        (
+            "medium finding, --fail-on medium",
+            &["--tools-list", "broad", medium, "--fail-on", "medium"],
+        ),
         ("clean", &["--tools-list", "notes", clean]),
         (
             "clean, --fail-on low",
