@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use crate::model::{Json, Model, Server};
-use crate::rules::{Check, Hit, NotEvaluated, Rule, Set, Severity};
+use crate::rules::{Check, Hit, Location, NotEvaluated, Rule, Set, Severity, schema};
 
 pub struct R008;
 
@@ -27,77 +27,45 @@ impl Rule for R008 {
             .as_ref()
             .ok_or(NotEvaluated::NoDefinitions)?;
 
-        let mut hits = Vec::new();
-        let mut names: BTreeMap<&str, usize> = BTreeMap::new();
-        for tool in &definitions.tools {
-            if let Some(name) = name(tool) {
-                *names.entry(name).or_default() += 1;
-            }
-
-            let tool_name = name(tool).cloned();
-            match member(tool, "description") {
-                None => {
-                    if let Some(name) = &tool_name {
-                        hits.push(hit(
-                            MISSING,
-                            tool_name.clone(),
-                            name,
-                            Some(tool.position),
-                            &definitions.path,
-                        ));
-                    }
-                }
-                Some(value) => match &value.json {
-                    Json::String(description) if description.trim().is_empty() => hits.push(hit(
-                        MISSING,
-                        tool_name,
-                        description,
-                        Some(value.position),
-                        &definitions.path,
-                    )),
-                    Json::String(description)
-                        if description.chars().count() > DESCRIPTION_LIMIT =>
-                    {
-                        let evidence: String = description.chars().take(EVIDENCE_LIMIT).collect();
-                        hits.push(hit(
-                            LONG,
-                            tool_name,
-                            &evidence,
-                            Some(value.position),
-                            &definitions.path,
-                        ));
-                    }
-                    Json::String(_) => {}
-                    _ => {
-                        if let Some(name) = &tool_name {
-                            hits.push(hit(
-                                MISSING,
-                                tool_name.clone(),
-                                name,
-                                Some(value.position),
-                                &definitions.path,
-                            ));
-                        }
-                    }
-                },
-            }
+        let mut names = BTreeMap::new();
+        for name in definitions.tools.iter().filter_map(schema::name) {
+            *names.entry(name).or_insert(0) += 1;
         }
 
+        let mut hits = Vec::new();
         for tool in &definitions.tools {
-            let Some(tool_name) = name(tool) else {
-                continue;
+            let name = schema::name(tool);
+            let mut report = |kind: Kind, evidence: String, position| {
+                hits.push(Hit {
+                    check: kind.check,
+                    tool: name.cloned(),
+                    evidence,
+                    fix: kind.fix,
+                    location: Some(Location {
+                        path: definitions.path.clone(),
+                        position,
+                    }),
+                });
             };
-            if names
-                .get(tool_name.as_str())
-                .is_some_and(|count| *count > 1)
+            if let Some(name) = name
+                && names.get(name).is_some_and(|count| *count > 1)
             {
-                hits.push(hit(
-                    DUPLICATE,
-                    Some(tool_name.clone()),
-                    tool_name,
-                    Some(tool.position),
-                    &definitions.path,
-                ));
+                report(DUPLICATE, name.clone(), tool.position);
+            }
+
+            let value = schema::get(&tool.members, "description");
+            let position = value.map_or(tool.position, |v| v.position);
+            match value.map(|v| &v.json) {
+                Some(Json::String(text)) if !text.trim().is_empty() => {
+                    if text.chars().nth(DESCRIPTION_LIMIT).is_some() {
+                        report(LONG, text.chars().take(EVIDENCE_LIMIT).collect(), position);
+                    }
+                }
+                _ => {
+                    // Even a nameless, empty tool object has an opening brace.
+                    let evidence = name.map_or("{", String::as_str);
+                    report(MISSING, evidence.to_owned(), position);
+                }
             }
         }
         Ok(hits)
@@ -106,39 +74,6 @@ impl Rule for R008 {
 
 const DESCRIPTION_LIMIT: usize = 10_000;
 const EVIDENCE_LIMIT: usize = 80;
-
-fn member<'a>(tool: &'a crate::model::Tool, key: &str) -> Option<&'a crate::model::Value> {
-    tool.members
-        .iter()
-        .find(|member| member.name == key)
-        .map(|member| &member.value)
-}
-
-fn name(tool: &crate::model::Tool) -> Option<&String> {
-    match &member(tool, "name")?.json {
-        Json::String(name) => Some(name),
-        _ => None,
-    }
-}
-
-fn hit(
-    kind: Kind,
-    tool: Option<String>,
-    evidence: &str,
-    position: Option<crate::model::Position>,
-    path: &std::path::Path,
-) -> Hit {
-    Hit {
-        check: kind.check,
-        tool,
-        evidence: evidence.to_owned(),
-        fix: kind.fix,
-        location: position.map(|position| crate::rules::Location {
-            path: path.to_owned(),
-            position,
-        }),
-    }
-}
 
 struct Kind {
     check: Check,
@@ -244,6 +179,20 @@ mod tests {
                 .evidence,
             "x".repeat(EVIDENCE_LIMIT)
         );
+    }
+
+    #[test]
+    fn limit_counts_unicode_characters_and_missing_names_do_not_hide_missing_descriptions() {
+        let at_limit = "é".repeat(DESCRIPTION_LIMIT);
+        let input = format!(
+            r#"{{"tools":[{{"name":"ok","description":"{at_limit}"}},{{"name":"long","description":"{at_limit}é"}},{{}}]}}"#
+        );
+        let findings = reported(&input);
+        assert_eq!(findings.len(), 2);
+        assert_eq!(findings[0].check, LONG.check);
+        assert_eq!(findings[0].evidence, "é".repeat(EVIDENCE_LIMIT));
+        assert_eq!(findings[1].check, MISSING.check);
+        assert_eq!(findings[1].tool, None);
     }
 
     #[test]

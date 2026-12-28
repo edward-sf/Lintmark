@@ -11,7 +11,7 @@ expression: findings
     (
         "purge",
         "missing-description",
-        "",
+        "purge",
     ),
     (
         "get_item",
