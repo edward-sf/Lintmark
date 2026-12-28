@@ -8,15 +8,18 @@ use std::path::PathBuf;
 use crate::model::{Model, Position, Server};
 
 mod r001;
+mod r002;
 mod r004;
 mod r005;
 mod r006;
 mod r008;
 mod schema;
+mod text;
 
 /// Every rule, in the order of their ids. `engine::scan` reports rule status in this order.
 pub const ALL: &[&dyn Rule] = &[
     &r001::R001,
+    &r002::R002,
     &r004::R004,
     &r005::R005,
     &r006::R006,
@@ -94,6 +97,8 @@ pub struct Hit {
     /// The name of the tool it concerns, or `None` when it concerns the server itself.
     /// Hostile text.
     pub tool: Option<String>,
+    /// The other server in a cross-server finding. Hostile text.
+    pub other_server: Option<String>,
     /// The text in the input that triggered the check, quoted as the input has it. Hostile
     /// text: a reporter escapes it.
     pub evidence: String,
@@ -116,6 +121,8 @@ pub struct Location {
 pub enum NotEvaluated {
     /// No tool definitions were collected for the server.
     NoDefinitions,
+    /// A comparison needs definitions from a second server.
+    NoOtherServer,
     /// None of the rule's checks is in a set the scan ran: they are all in the audit set,
     /// and the scan ran the default set alone. The engine gives this reason; a rule never does.
     AuditOnly,
@@ -150,10 +157,21 @@ mod tests {
     /// The tools that `rule` reports in an audit scan of a fixture, by its path from the
     /// fixture directory.
     fn flagged(rule: &str, path: &str) -> BTreeSet<String> {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/fixtures")
-            .join(path);
-        let model = read_tools_list("fixture", &path);
+        let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+        let path = fixtures.join(path);
+        let mut model = read_tools_list("fixture", &path);
+        if rule == "R002" {
+            // Compare the shadowing fixture to mail, and the clean fixtures to each other.
+            let peer = if path.ends_with("clean/mail/tools.json") {
+                "notes"
+            } else {
+                "mail"
+            };
+            model.append(read_tools_list(
+                peer,
+                &fixtures.join(format!("clean/{peer}/tools.json")),
+            ));
+        }
         assert_eq!(model.incomplete, [], "{}", path.display());
         let findings = scan(ALL, &model, true).servers.remove(0).findings;
         let findings = findings.into_iter().filter(|finding| finding.rule == rule);

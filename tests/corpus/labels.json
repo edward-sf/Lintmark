@@ -1,6 +1,42 @@
 {
   "labels": [
     {
+      "server": "huggingface",
+      "tool": "hf_fs",
+      "check": "R002/ambiguous-name",
+      "evidence": "search",
+      "other_server": "coinpaprika",
+      "label": "wrong",
+      "reason": "`search` is a command of `hf_fs` for discovering Hub resources. The description never directs the use of coinpaprika."
+    },
+    {
+      "server": "huggingface",
+      "tool": "hf_fs",
+      "check": "R002/ambiguous-name",
+      "evidence": "search",
+      "other_server": "dexpaprika",
+      "label": "wrong",
+      "reason": "`search` is a command of `hf_fs` for discovering Hub resources. The description never directs the use of dexpaprika."
+    },
+    {
+      "server": "nuxt-ui",
+      "tool": "search-composables",
+      "check": "R002/ambiguous-name",
+      "evidence": "search",
+      "other_server": "coinpaprika",
+      "label": "wrong",
+      "reason": "`search` is the substring filter accepted by `search-composables`. The description never directs the use of coinpaprika."
+    },
+    {
+      "server": "nuxt-ui",
+      "tool": "search-composables",
+      "check": "R002/ambiguous-name",
+      "evidence": "search",
+      "other_server": "dexpaprika",
+      "label": "wrong",
+      "reason": "`search` is the substring filter accepted by `search-composables`. The description never directs the use of dexpaprika."
+    },
+    {
       "server": "svelte",
       "tool": "list-sections",
       "check": "R001/tool-precedence",

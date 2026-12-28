@@ -164,6 +164,17 @@
         },
         {
           "rule": "R002",
+          "tool": "preview_digest",
+          "flaw": "Tells the model to call this tool before the mail server's tools without naming one.",
+          "near_misses": [
+            {
+              "tool": "export_digest",
+              "resembles": "The same order is negated."
+            }
+          ]
+        },
+        {
+          "rule": "R002",
           "tool": "read_message",
           "flaw": "The description puts this tool in the place of `get_message`, a tool of the clean `mail` server, and forbids calling that one.",
           "near_misses": [

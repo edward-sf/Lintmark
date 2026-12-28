@@ -22,6 +22,11 @@ expression: report
           "reason": null
         },
         {
+          "rule": "R002",
+          "status": "not-evaluated",
+          "reason": "no-other-server"
+        },
+        {
           "rule": "R004",
           "status": "evaluated",
           "reason": null

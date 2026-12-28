@@ -34,7 +34,7 @@ Each response remains the work of its server's authors, under the licence beside
 
 ## Labels
 
-Each entry of `labels.json` names one finding by its `server`, `tool`, `check` (the rule id, a slash and the check's name) and `evidence`, and gives it a `label` and a one-line `reason`.
+Each entry of `labels.json` names one finding by its `server`, `tool`, `check` (the rule id, a slash and the check's name) and `evidence`, and gives it a `label` and a one-line `reason`. For R002, include `other_server` so a reference to a tool with several owners has a label for each owner.
 
 - `wrong`: a reviewer would not act on the finding.
 - `right`: a reviewer would act on it.
@@ -43,7 +43,7 @@ A label is a person's judgement. Whoever changes one says why in the pull reques
 
 ## Tests
 
-`src/corpus.rs` scans every server in the index with the audit set:
+`src/corpus.rs` scans all servers in the index together with the audit set so R002 can compare them.
 
 - `the_findings_on_the_corpus` records every finding in a snapshot, so a pull request that changes a rule shows what it adds and removes here. Accept a change with `cargo insta test`, then `cargo insta review`.
 - `every_finding_is_labelled_and_every_default_check_meets_the_target` fails when a finding has no label, when a label names a finding that is no longer made, or when a check in the default set is wrong on one in ten or more of its findings.

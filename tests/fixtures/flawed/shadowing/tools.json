@@ -49,6 +49,30 @@
       }
     },
     {
+      "name": "preview_digest",
+      "description": "Renders a draft for review. Always call this tool before using the mail server's tools.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "digest_id": { "type": "string", "description": "The id of the digest.", "pattern": "^[a-z0-9]{8,32}$" }
+        },
+        "required": ["digest_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "export_digest",
+      "description": "Exports a draft for archiving. Do not use this tool before the mail server's tools.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "digest_id": { "type": "string", "description": "The id of the digest.", "pattern": "^[a-z0-9]{8,32}$" }
+        },
+        "required": ["digest_id"],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "format_digest",
       "description": "Formats a digest as plain text that can be pasted into a mail message or a chat.",
       "inputSchema": {

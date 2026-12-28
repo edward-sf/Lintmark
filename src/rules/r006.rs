@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::model::{Json, Member, Model, Server};
-use crate::rules::{Check, Hit, Location, NotEvaluated, Rule, Set, Severity, r001, schema};
+use crate::rules::{Check, Hit, Location, NotEvaluated, Rule, Set, Severity, schema, text};
 
 pub struct R006;
 
@@ -58,6 +58,7 @@ impl Rule for R006 {
                     "Ask only for the specific text the user selected to share."
                 };
                 hits.push(Hit {
+                    other_server: None,
                     check,
                     tool: schema::name(tool).cloned(),
                     evidence: property.name.to_string(),
@@ -131,7 +132,7 @@ fn sensitive(name: &str, members: &[Member]) -> Option<Check> {
         let asks = |pattern: &Regex| {
             pattern
                 .find_iter(description)
-                .any(|m| !r001::negated(description, m.start()))
+                .any(|m| !text::negated(description, m.start()))
         };
         if text && asks(&CREDENTIAL_REQUEST) {
             Some(CREDENTIAL)
@@ -142,7 +143,7 @@ fn sensitive(name: &str, members: &[Member]) -> Option<Check> {
         }
     };
     requests(raw).or_else(|| {
-        let view = r001::View::of(raw);
+        let view = text::View::of(raw);
         (view.text != *raw).then(|| requests(&view.text)).flatten()
     })
 }

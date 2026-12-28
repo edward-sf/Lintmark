@@ -37,6 +37,7 @@ impl Rule for R008 {
             let name = schema::name(tool);
             let mut report = |kind: Kind, evidence: String, position| {
                 hits.push(Hit {
+                    other_server: None,
                     check: kind.check,
                     tool: name.cloned(),
                     evidence,

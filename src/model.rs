@@ -5,12 +5,20 @@
 use std::path::PathBuf;
 
 /// Everything one scan collected.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub struct Model {
     /// The servers, in the order their inputs were given.
     pub servers: Vec<Server>,
     /// Every reason the scan is incomplete. A scan is complete only when this is empty.
     pub incomplete: Vec<Incomplete>,
+}
+
+impl Model {
+    /// Include every server and every collection failure, in input order.
+    pub fn append(&mut self, input: Model) {
+        self.servers.extend(input.servers);
+        self.incomplete.extend(input.incomplete);
+    }
 }
 
 /// One server.

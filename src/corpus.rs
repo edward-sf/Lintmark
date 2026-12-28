@@ -9,14 +9,15 @@ use jsonc_parser::{JsonObject, JsonValue, parse_to_value};
 
 use crate::collector::read_tools_list;
 use crate::engine::scan;
+use crate::model::Model;
 use crate::rules::{ALL, Set};
 
 const INDEX: &str = include_str!("../tests/corpus/index.json");
 const LABELS: &str = include_str!("../tests/corpus/labels.json");
 
 /// What names one finding, in a label and in the snapshot: the server, the tool, the rule
-/// id with the check's name, such as `R001/concealment`, and the evidence.
-type Finding = (String, String, String, String);
+/// id with the check's name, the evidence and, for a comparison, the other server.
+type Finding = (String, String, String, String, Option<String>);
 
 /// The objects of the array `key` at the root of a corpus file.
 fn entries<'a>(root: &'a Option<JsonValue<'a>>, key: &str) -> Vec<&'a JsonObject<'a>> {
@@ -46,7 +47,7 @@ fn text(entry: &JsonObject, key: &str) -> String {
 /// then the engine's.
 fn findings() -> Vec<Finding> {
     let index = parse_to_value(INDEX, &Default::default()).expect("index.json is JSON");
-    let mut findings = Vec::new();
+    let mut model = Model::default();
     for server in entries(&index, "servers") {
         // A server is in the corpus with where it came from and what allows it to be here.
         for recorded in ["endpoint", "source", "version", "licence", "collected"] {
@@ -56,21 +57,33 @@ fn findings() -> Vec<Finding> {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("tests/corpus")
             .join(text(server, "tools"));
-        let model = read_tools_list(&name, &path);
+        let input = read_tools_list(&name, &path);
         // A list that is cut short, or is not valid input, measures nothing.
-        assert_eq!(model.incomplete, [], "{name}");
-        let scan = scan(ALL, &model, true);
-        assert!(!scan.incomplete, "{name}");
-        for result in scan.servers {
-            findings.extend(result.findings.into_iter().map(|finding| {
-                (
-                    result.name.clone(),
-                    finding.tool.unwrap_or_default(),
-                    format!("{}/{}", finding.rule, finding.check.name),
-                    finding.evidence,
-                )
-            }));
-        }
+        assert_eq!(input.incomplete, [], "{name}");
+        model.append(input);
+    }
+    // R002 must see the tools of every other server in this same scan.
+    let scan = scan(ALL, &model, true);
+    assert!(!scan.incomplete);
+    let mut findings = Vec::new();
+    for result in scan.servers {
+        assert!(
+            result
+                .rules
+                .iter()
+                .any(|r| r.rule == "R002" && r.status.is_ok()),
+            "{}",
+            result.name
+        );
+        findings.extend(result.findings.into_iter().map(|finding| {
+            (
+                result.name.clone(),
+                finding.tool.unwrap_or_default(),
+                format!("{}/{}", finding.rule, finding.check.name),
+                finding.evidence,
+                finding.other_server,
+            )
+        }));
     }
     findings
 }
@@ -86,6 +99,7 @@ fn labels() -> BTreeMap<Finding, bool> {
             text(entry, "tool"),
             text(entry, "check"),
             text(entry, "evidence"),
+            entry.get_string("other_server").map(|s| s.to_string()),
         );
         text(entry, "reason");
         let wrong = match text(entry, "label").as_str() {
