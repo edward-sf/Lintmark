@@ -65,13 +65,16 @@ The stack is Rust on the stable toolchain, with the libraries ADR-0001 names.
 
 ## 4. Git, Branch and Pull Request Workflow
 
-Every change reaches `main` through a pull request that addresses one sub-issue.
+Only the owner merges into `main`. Never push to `main`, merge a PR into it or enable auto-merge for it. Leave the reviewed PR for the owner.
 
-- Never push to `main`; the `Protect main` ruleset enforces it.
-- All work toward `v1.0.0` sits in one milestone, with one epic per phase and the sub-issues under their epics.
-- Each sub-issue owns one branch, named `<type>/<issue-number>-<short-kebab-summary>`. No branch carries work for two issues.
-- Each pull request addresses exactly one sub-issue. The pull request that completes it uses `Closes #<number>`; when a sub-issue needs a second pull request, the earlier one uses `Refs #<number>`.
-- A branch without an issue number is only for a small maintenance or documentation change that has no sub-issue, and its pull request closes no issue.
-- Every pull request carries the same `area:*` labels and the same milestone as the sub-issue it addresses. A pull request with no sub-issue takes the `area:*` label for what it changes and the milestone its work belongs to, which is `v1.0.0` until that release is out.
-- Branch names are lowercase and use a prefix from `CONTRIBUTING.md`; pull request titles follow Conventional Commits with a type from `CONTRIBUTING.md`. The `PR Conventions` check enforces both.
+1. **Epic.** Cut one `epic/**` branch per phase from current `main`. Use the parent issue to identify it, for example `epic/10-rule-set-and-ci-contract`. Land its work through task PRs.
+2. **Task.** Find the sub-issue's parent first. Cut `<type>/<issue-number>-<short-kebab-summary>` from that epic's latest tip and target the same epic. Keep one sub-issue per task branch and PR. Use a smaller model for routine, well-scoped work and a stronger one for complex, cross-cutting or security-sensitive tasks.
+3. **Task review.** Have an independent subagent review the full task diff against the epic before merging. The parent agent triages each finding. Address and verify every **Fix now** or **Major** finding in this PR. For other actionable findings, create or link an issue under the appropriate epic or in the backlog.
+4. **Epic review.** Once the task PRs have landed and the diff has settled, have an independent subagent review the entire epic against current `main`. Apply the same triage. Re-review changes made after review. Hand the epic PR to the owner for a **merge commit**.
+
+**Security advisories override normal triage at every stage.** Tell reviewers to return suspected advisories privately to the parent. Raise them directly with the owner for joint triage. Keep them out of PR comments, descriptions and public issues. Coordinate a private fix from `main` per `SECURITY.md`. The owner **squash merges** the advisory branch into `main`.
+
+- Task PRs use `Refs #<task>`. The epic PR into `main` uses `Closes #<number>` for each completed task and for the epic when its exit criteria are met. Use `Refs` for unfinished work.
+- Match the linked issue's `area:*` labels and milestone. For small standalone maintenance or docs changes without an issue, branch from and target `main`, omit the number, close no issue and apply the relevant area labels and milestone. All pre-GA work shares `v1.0.0`.
+- Follow `CONTRIBUTING.md` for lowercase branch names, PR targets and Conventional Commit titles. `PR Conventions` checks all three.
 - Never commit secrets or a real environment file. The secret scan and push protection catch mistakes; they do not replace care.
