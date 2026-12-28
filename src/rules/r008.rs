@@ -196,6 +196,15 @@ mod tests {
     }
 
     #[test]
+    fn whitespace_only_is_missing_even_above_the_length_limit() {
+        let spaces = " ".repeat(DESCRIPTION_LIMIT + 1);
+        let input = format!(r#"{{"tools":[{{"name":"blank","description":"{spaces}"}}]}}"#);
+        let findings = reported(&input);
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].check, MISSING.check);
+    }
+
+    #[test]
     fn accepts_nonblank_descriptions_and_names_that_only_resemble_duplicates() {
         let input = r#"{"tools":[
             {"name":"get_item","description":"Get one item."},
