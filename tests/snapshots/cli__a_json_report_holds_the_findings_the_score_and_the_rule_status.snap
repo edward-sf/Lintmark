@@ -35,6 +35,11 @@ expression: report
           "rule": "R006",
           "status": "evaluated",
           "reason": null
+        },
+        {
+          "rule": "R008",
+          "status": "evaluated",
+          "reason": null
         }
       ],
       "findings": [
