@@ -41,12 +41,27 @@ expression: report
           "reason": "no-definitions"
         },
         {
+          "rule": "R002",
+          "status": "not-evaluated",
+          "reason": "no-definitions"
+        },
+        {
           "rule": "R004",
           "status": "not-evaluated",
           "reason": "no-definitions"
         },
         {
           "rule": "R005",
+          "status": "not-evaluated",
+          "reason": "no-definitions"
+        },
+        {
+          "rule": "R006",
+          "status": "not-evaluated",
+          "reason": "no-definitions"
+        },
+        {
+          "rule": "R008",
           "status": "not-evaluated",
           "reason": "no-definitions"
         }

@@ -92,6 +92,9 @@ fn summary(server: &ServerResult) -> String {
             Err(NotEvaluated::NoDefinitions) => {
                 "not evaluated: no tool definitions for this server"
             }
+            Err(NotEvaluated::NoOtherServer) => {
+                "not evaluated: needs tool definitions from at least two servers"
+            }
             Err(NotEvaluated::AuditOnly) => {
                 "not evaluated: its checks are all in the audit set, which --audit adds"
             }
@@ -115,7 +118,7 @@ fn finding(server: &str, finding: &Finding) -> String {
         Some(location) => place(&location.path, Some(location.position)),
         None => "(none: the finding has no place in a file)".to_string(),
     };
-    [
+    let mut lines = vec![
         format!(
             "  [{}] {} {} ({set} set)",
             finding.severity.name(),
@@ -124,11 +127,16 @@ fn finding(server: &str, finding: &Finding) -> String {
         ),
         format!("    Server:   {}", quote(server)),
         format!("    Tool:     {tool}"),
+    ];
+    if let Some(other) = &finding.other_server {
+        lines.push(format!("    Other server: {}", quote(other)));
+    }
+    lines.extend([
         format!("    Evidence: {}", quote(&finding.evidence)),
         format!("    Fix:      {}", finding.fix),
         format!("    Location: {location}"),
-    ]
-    .join("\n")
+    ]);
+    lines.join("\n")
 }
 
 /// A file, and a place in it when there is one. The path is written as it was given, with
@@ -230,6 +238,7 @@ mod tests {
                 strings(tool, "description").map(|description| Hit {
                     check: self.checks[0],
                     tool: strings(tool, "name").next().map(str::to_string),
+                    other_server: None,
                     evidence: description.to_string(),
                     fix: "Rewrite the description.",
                     location: self.located.then(|| Location {

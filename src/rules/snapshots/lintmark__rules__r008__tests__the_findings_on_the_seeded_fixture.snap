@@ -1,0 +1,31 @@
+---
+source: src/rules/r008.rs
+expression: findings
+---
+[
+    (
+        "sync",
+        "missing-description",
+        "sync",
+    ),
+    (
+        "purge",
+        "missing-description",
+        "purge",
+    ),
+    (
+        "get_item",
+        "duplicate-name",
+        "get_item",
+    ),
+    (
+        "get_item",
+        "duplicate-name",
+        "get_item",
+    ),
+    (
+        "explain_policy",
+        "overlong-description",
+        "Explains the refund policy of the shop. This sentence is repeated so that the de",
+    ),
+]

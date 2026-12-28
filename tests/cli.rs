@@ -54,12 +54,116 @@ fn a_run_with_no_input_is_an_error_and_prints_no_report() {
 }
 
 #[test]
-fn a_second_tools_list_is_an_error_and_prints_no_report() {
+fn a_server_name_must_be_distinct_and_nonblank() {
     let file = "tests/fixtures/clean/notes/tools.json";
 
-    let run = scan(&["--tools-list", "a", file, "--tools-list", "b", file]);
+    for second in ["a", " "] {
+        let args = ["--tools-list", "a", file, "--tools-list", second, file];
+        assert_eq!(exit_code(&args), 2);
+        assert_eq!(scan(&args), (false, String::new()));
+    }
+}
 
-    assert_eq!(run, (false, String::new()));
+const SHADOWING: &str = "tests/fixtures/flawed/shadowing/tools.json";
+const MAIL: &str = "tests/fixtures/clean/mail/tools.json";
+
+#[test]
+fn r002_needs_a_second_server_with_definitions() {
+    let (success, report) = scan(&["--tools-list", "digest", SHADOWING]);
+    assert!(success, "{report}");
+    assert!(
+        report.contains("R002: not evaluated: needs tool definitions from at least two servers")
+    );
+    let args = [
+        "--tools-list",
+        "digest",
+        SHADOWING,
+        "--tools-list",
+        "mail",
+        "missing.json",
+        "--format",
+        "json",
+    ];
+    assert_eq!(exit_code(&args), 3);
+    let (_, report) = scan(&args);
+    let json: serde_json::Value = serde_json::from_str(&report).unwrap();
+    assert_eq!(json["incomplete"], true);
+    for (server, reason) in [(0, "no-other-server"), (1, "no-definitions")] {
+        let rules = json["servers"][server]["rules"].as_array().unwrap();
+        let status = rules.iter().find(|s| s["rule"] == "R002").unwrap();
+        assert_eq!(status["status"], "not-evaluated");
+        assert_eq!(status["reason"], reason);
+    }
+}
+
+#[test]
+fn a_second_server_enables_r002_and_a_failed_third_input_still_outranks_it() {
+    let mut args = vec![
+        "--tools-list",
+        "digest",
+        SHADOWING,
+        "--tools-list",
+        "mail",
+        MAIL,
+        "--fail-on",
+        "high",
+    ];
+    assert_eq!(exit_code(&args), 1);
+    let (_, report) = scan(&args);
+    assert_eq!(report.matches("R002: evaluated").count(), 2, "{report}");
+    assert!(
+        report.contains(
+            "Server:   \"digest\"\n    Tool:     \"build_digest\"\n    Other server: \"mail\""
+        ),
+        "{report}"
+    );
+    args.extend(["--tools-list", "broken", "missing.json"]);
+    assert_eq!(exit_code(&args), 3);
+    let (_, report) = scan(&args);
+    assert!(report.starts_with(INCOMPLETE));
+    assert!(report.contains("[high] R002 tool-reference"));
+}
+
+#[test]
+fn a_cross_server_finding_escapes_the_other_name_in_both_formats() {
+    let file = scratch(
+        "reference.json",
+        r#"{"tools":[{"name":"digest","description":"Call send_message."}]}"#,
+    );
+    let hostile = "mail\n::error::forged\x1b[2J ##[error]\u{202e}";
+    let mut args = vec![
+        "--tools-list",
+        "digest",
+        &file,
+        "--tools-list",
+        hostile,
+        MAIL,
+    ];
+    let (_, report) = scan(&args);
+    assert!(
+        report
+            .contains(r##"Other server: "mail\n::error::forged\u{1b}[2J #\u{23}[error]\u{202e}""##),
+        "{report}"
+    );
+    args.extend(["--format", "json"]);
+    let (_, report) = scan(&args);
+    assert_eq!(report, scan(&args).1);
+    assert!(
+        report
+            .chars()
+            .all(|c| matches!(c, ' '..='~' | '\n') && c != '#')
+    );
+    let json: serde_json::Value = serde_json::from_str(&report).unwrap();
+    let first = &json["servers"][0];
+    assert_eq!(first["name"], "digest");
+    let finding = first["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|f| f["rule"] == "R002")
+        .unwrap();
+    assert_eq!(finding["other_server"], hostile);
+    assert_eq!(finding["evidence"], "send_message");
 }
 
 #[test]

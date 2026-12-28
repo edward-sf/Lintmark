@@ -54,6 +54,16 @@ In `v0.1.0`, Lintmark:
 - prints the text of a description escaped, so that a description cannot send an escape sequence to the terminal;
 - exits with 1 when the scan is incomplete, for example when the file is not valid JSON or the list was cut short, and says so in the report. Otherwise it exits with 0, whatever it found.
 
+### Comparing servers
+
+From `v0.2.0`, repeat `--tools-list` with a distinct name for each server. [R002, cross-tool shadowing](docs/rules/R002.md), checks whether a description on one server names another server's tool or claims priority over its tools.
+
+```bash
+lintmark --tools-list digest digest.json --tools-list mail mail.json --fail-on high
+```
+
+Each finding names both servers. If only one server supplied definitions, the report explains why R002 was not evaluated.
+
 ### JSON
 
 `--format json` writes the same report as JSON for a program to read, with the same exit code. For the same input it writes the same bytes on every system. The format is in [docs/json-report.md](docs/json-report.md).

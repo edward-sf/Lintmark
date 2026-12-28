@@ -92,6 +92,8 @@ struct Found<'a> {
     set: &'static str,
     severity: &'static str,
     tool: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    other_server: Option<&'a str>,
     evidence: &'a str,
     fix: &'static str,
     location: Option<Location>,
@@ -148,6 +150,7 @@ fn server(server: &ServerResult) -> Server<'_> {
                 },
                 reason: rule.status.err().map(|reason| match reason {
                     NotEvaluated::NoDefinitions => "no-definitions",
+                    NotEvaluated::NoOtherServer => "no-other-server",
                     NotEvaluated::AuditOnly => "audit-only",
                 }),
             })
@@ -166,6 +169,7 @@ fn finding(finding: &Finding) -> Found<'_> {
         },
         severity: finding.severity.name(),
         tool: finding.tool.as_deref(),
+        other_server: finding.other_server.as_deref(),
         evidence: &finding.evidence,
         fix: finding.fix,
         location: finding.location.as_ref().map(|location| Location {

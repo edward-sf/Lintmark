@@ -14,23 +14,23 @@ mod model;
 mod rules;
 mod terminal;
 
+use std::collections::BTreeSet;
 use std::env;
+use std::ffi::OsString;
 use std::io::{self, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-use clap::{ArgAction, Parser};
+use clap::{CommandFactory, Parser, error::ErrorKind};
 
 /// A security linter for MCP servers' tool definitions.
 #[derive(Parser)]
 #[command(version)]
 struct Cli {
     /// Scan the saved `tools/list` response in FILE as the tool definitions of the server
-    /// called SERVER
-    // shortcut: one input, and a path that is not UTF-8 is refused; take several, as
-    // `OsString`, when a scan reads more than one input (#18).
-    #[arg(long, num_args = 2, value_names = ["SERVER", "FILE"], required = true, action = ArgAction::Set)]
-    tools_list: Vec<String>,
+    /// called SERVER. Repeat for each server to compare their tools
+    #[arg(long, num_args = 2, value_names = ["SERVER", "FILE"], required = true)]
+    tools_list: Vec<OsString>,
 
     /// Also run the audit set: checks that are worth reading and too noisy to fail a build on
     #[arg(long)]
@@ -62,10 +62,27 @@ const INCOMPLETE: u8 = 3;
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    let [server, file] = cli.tools_list.as_slice() else {
-        unreachable!("clap gives `--tools-list` exactly two values");
-    };
-    let model = collector::read_tools_list(server, relative(Path::new(file)));
+    let mut names = BTreeSet::new();
+    let mut inputs = Vec::new();
+    // Clap requires exactly two values per occurrence. Check every name before reading.
+    for [server, file] in cli.tools_list.as_chunks::<2>().0 {
+        let Some(name) = server
+            .to_str()
+            .filter(|s| !s.trim().is_empty() && names.insert(*s))
+        else {
+            Cli::command()
+                .error(
+                    ErrorKind::InvalidValue,
+                    "each --tools-list needs a distinct, nonblank UTF-8 server name",
+                )
+                .exit();
+        };
+        inputs.push((name, relative(Path::new(file))));
+    }
+    let mut model = model::Model::default();
+    for (name, path) in inputs {
+        model.append(collector::read_tools_list(name, path));
+    }
     let scan = engine::scan(rules::ALL, &model, cli.audit);
     let report = match cli.format {
         Format::Terminal => terminal::report(&scan, &model),

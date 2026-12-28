@@ -24,7 +24,7 @@ pub struct ServerResult {
     /// The status of every rule, in the order the rules were given.
     pub rules: Vec<RuleStatus>,
     /// The findings, sorted by rule id, then place in the input, then tool name, check name
-    /// and evidence: an order that does not depend on the order a rule found them in.
+    /// and evidence, breaking ties by the other server's name.
     pub findings: Vec<Finding>,
 }
 
@@ -56,6 +56,8 @@ pub struct Finding {
     /// The name of the tool it concerns, or `None` when it concerns the server itself.
     /// Hostile text.
     pub tool: Option<String>,
+    /// The other server in a cross-server finding. Hostile text.
+    pub other_server: Option<String>,
     /// The text in the input that triggered the check, as the input has it. Hostile text.
     pub evidence: String,
     /// What to change. Lintmark's own words.
@@ -105,6 +107,7 @@ pub fn scan(rules: &[&dyn Rule], model: &Model, audit: bool) -> Scan {
                                     severity: rule.severity(),
                                     check: declared.copied().unwrap_or(hit.check),
                                     tool: hit.tool,
+                                    other_server: hit.other_server,
                                     evidence: hit.evidence,
                                     fix: hit.fix,
                                     location: hit.location,
@@ -135,13 +138,23 @@ pub fn scan(rules: &[&dyn Rule], model: &Model, audit: bool) -> Scan {
 }
 
 /// What a server's findings are sorted by.
-fn order(finding: &Finding) -> (&str, &Option<Location>, &Option<String>, &str, &str) {
+fn order(
+    finding: &Finding,
+) -> (
+    &str,
+    Option<&Location>,
+    Option<&str>,
+    &str,
+    &str,
+    Option<&str>,
+) {
     (
         finding.rule,
-        &finding.location,
-        &finding.tool,
+        finding.location.as_ref(),
+        finding.tool.as_deref(),
         finding.check.name,
         &finding.evidence,
+        finding.other_server.as_deref(),
     )
 }
 
@@ -230,6 +243,7 @@ mod tests {
                 self.hits.iter().map(|&(check, evidence)| Hit {
                     check,
                     tool: name(tool),
+                    other_server: None,
                     evidence: evidence.to_string(),
                     fix: "Rewrite the description.",
                     location: Some(Location {
@@ -292,6 +306,7 @@ mod tests {
             severity: rule.severity,
             check,
             tool: Some(tool.to_string()),
+            other_server: None,
             evidence: format!("{} fired", check.name),
             fix: "Rewrite the description.",
             location: Some(Location {

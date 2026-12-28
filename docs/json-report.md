@@ -9,7 +9,7 @@ From `v1.0.0`, this format changes only in a major version. A minor version may 
 For the same input files, working directory and release binary, the report is identical byte for byte on Linux, macOS and Windows:
 
 - It holds no timestamp, no random value and no absolute path that a relative one can replace. A path is written as it was given, relative to the working directory when it was given as an absolute path inside it, with forward slashes on every system.
-- Servers are in the order their inputs were given, rules in a fixed order, and findings sorted by rule id, then place in the file, then tool, check and evidence.
+- Servers are in the order their inputs were given, rules in a fixed order, and findings sorted by rule id, then place in the file, then tool, check, evidence and the other server's name.
 - It is UTF-8, indented with two spaces, and ends with a line feed.
 
 ## Text from the input is escaped
@@ -55,7 +55,7 @@ Every key is always written, as `null` when it does not apply to the reason.
 | :--- | :--- |
 | `name` | The name the server was given with. |
 | `score` | `findings`, the number of findings; `high`, `medium` and `low`, the number at each severity; and `highest`, the highest severity found, or `null` when there is no finding. |
-| `rules` | Every rule, with `rule`, its id; `status`, `evaluated` or `not-evaluated`; and `reason`, `null` when it was evaluated, otherwise `no-definitions` (no tool definitions were collected for the server) or `audit-only` (all its checks are in the audit set, which `--audit` adds). |
+| `rules` | Every rule has a `rule` id and an `evaluated` or `not-evaluated` status in `status`. Its `reason` is `null` when evaluated. Otherwise it is `no-definitions` (no definitions for this server), `no-other-server` (R002 needs definitions from a second server) or `audit-only` (all checks need `--audit`). |
 | `findings` | Every finding, as below. |
 
 ### A finding
@@ -67,6 +67,7 @@ Every key is always written, as `null` when it does not apply to the reason.
 | `set` | `default` or `audit`: the set the check is in. |
 | `severity` | `high`, `medium` or `low`. |
 | `tool` | The name of the tool it concerns, or `null` when it concerns the server itself. |
+| `other_server` | Only present for cross-server findings. The enclosing server supplies the description and `other_server` names the server whose tools it refers to. |
 | `evidence` | The text in the input that triggered the check, as the input has it. |
 | `fix` | What to change. |
 | `location` | An object with the `path` of the file and the `line` and `column` where the evidence is, or `null` when the finding has no place in a file. |
