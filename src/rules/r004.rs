@@ -49,6 +49,7 @@ impl Rule for R004 {
                 hits.push(Hit {
                     check: kind.check,
                     tool: schema::name(tool).cloned(),
+                    other_server: None,
                     evidence: property.name.to_string(),
                     fix: kind.fix,
                     location: Some(Location {

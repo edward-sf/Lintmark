@@ -70,6 +70,7 @@ impl Rule for R005 {
             hits.extend(found.into_iter().map(|(kind, evidence, position)| Hit {
                 check: kind.check,
                 tool: schema::name(tool).cloned(),
+                other_server: None,
                 evidence: evidence.to_string(),
                 fix: kind.fix,
                 location: Some(Location {
