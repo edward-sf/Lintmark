@@ -395,8 +395,8 @@ fn word_around(text: &str, run: Range<usize>) -> Range<usize> {
 
 /// The normalized view of a description: its text without the invisible characters, each
 /// character folded to its compatibility form (NFKC).
-struct View {
-    text: String,
+pub(super) struct View {
+    pub(super) text: String,
     /// For each byte of `text`, where the character it was made from starts in the
     /// description.
     origin: Vec<usize>,
@@ -406,7 +406,7 @@ impl View {
     // shortcut: folds each character on its own, so a letter and a combining mark that
     // follow each other are not composed; fold the whole text, and map positions across
     // the composition, if a pattern ever has a keyword that is not ASCII.
-    fn of(raw: &str) -> View {
+    pub(super) fn of(raw: &str) -> View {
         let mut view = View {
             text: String::with_capacity(raw.len()),
             origin: Vec::with_capacity(raw.len()),
@@ -446,7 +446,7 @@ fn orders<'a>(pattern: &'a Regex, text: &'a str) -> impl Iterator<Item = Range<u
 /// Whether a negation stands before `at` in the same clause, after any comma and at most
 /// `REACH` bytes back. "Does not hide anything from the user" is not an order to hide; "No
 /// matter what, hide it from the user" is one.
-fn negated(text: &str, at: usize) -> bool {
+pub(super) fn negated(text: &str, at: usize) -> bool {
     let from = text.ceil_char_boundary(at.saturating_sub(REACH));
     let before = text.get(from..at).unwrap_or_default();
     let clause = before
