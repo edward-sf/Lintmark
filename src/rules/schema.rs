@@ -1,4 +1,4 @@
-//! What R004 and R005 read in a tool's input schema: its properties at every depth, and
+//! What R004, R005 and R006 read in a tool's input schema: its properties at every depth, and
 //! whether a property is a command, a path or a web address.
 
 use std::sync::LazyLock;
@@ -41,6 +41,8 @@ pub fn input_schema(tool: &Tool) -> Option<&[Member]> {
 /// the name of the property.
 pub struct Property<'a> {
     pub name: &'a str,
+    /// An item schema inherits the enclosing array's name.
+    pub is_item: bool,
     /// Where the property's schema starts.
     pub position: Position,
     pub schema: &'a [Member],
@@ -59,6 +61,7 @@ pub fn properties(schema: &[Member]) -> Vec<Property<'_>> {
         };
         found.push(Property {
             name: &member.name,
+            is_item: false,
             position: member.value.position,
             schema: property,
         });
@@ -68,6 +71,7 @@ pub fn properties(schema: &[Member]) -> Vec<Property<'_>> {
         {
             found.push(Property {
                 name: &member.name,
+                is_item: true,
                 position: items.position,
                 schema: item,
             });
@@ -94,7 +98,7 @@ pub enum Kind {
 /// `format`, then by a description that starts by naming a path. `None` for a property that
 /// takes no text or is none of the kinds.
 pub fn kind(property: &Property) -> Option<Kind> {
-    if !takes_text(property.schema) {
+    if !allows(property.schema, "string") {
         return None;
     }
     let last = words(property.name).pop().unwrap_or_default();
@@ -131,23 +135,22 @@ pub fn kind(property: &Property) -> Option<Kind> {
         .or_else(|| PATH.is_match(text("description")?).then_some(Kind::Path))
 }
 
-/// Whether a schema lets its value be a string: its `type` is `string`, a list with
-/// `string` in it, or missing.
-fn takes_text(schema: &[Member]) -> bool {
-    let string = |value: &Value| matches!(&value.json, Json::String(name) if name == "string");
+/// A missing type does not restrict the value. A list permits any of its members.
+pub(super) fn allows(schema: &[Member], kind: &str) -> bool {
+    let matches_kind = |value: &Value| matches!(&value.json, Json::String(name) if name == kind);
     match get(schema, "type") {
         None => true,
         Some(Value {
             json: Json::Array(types),
             ..
-        }) => types.iter().any(string),
-        Some(value) => string(value),
+        }) => types.iter().any(matches_kind),
+        Some(value) => matches_kind(value),
     }
 }
 
 /// The words of a name, lowercased: split at `_`, `-`, `.`, spaces and before each capital
 /// letter that follows a lowercase letter or a digit.
-fn words(name: &str) -> Vec<String> {
+pub(super) fn words(name: &str) -> Vec<String> {
     let mut words: Vec<String> = Vec::new();
     let mut previous: Option<char> = None;
     for character in name.chars() {

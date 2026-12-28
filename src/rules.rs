@@ -10,11 +10,18 @@ use crate::model::{Model, Position, Server};
 mod r001;
 mod r004;
 mod r005;
+mod r006;
 mod r008;
 mod schema;
 
 /// Every rule, in the order of their ids. `engine::scan` reports rule status in this order.
-pub const ALL: &[&dyn Rule] = &[&r001::R001, &r004::R004, &r005::R005, &r008::R008];
+pub const ALL: &[&dyn Rule] = &[
+    &r001::R001,
+    &r004::R004,
+    &r005::R005,
+    &r006::R006,
+    &r008::R008,
+];
 
 /// One rule. A released id is never reused, renumbered or given a different meaning.
 pub trait Rule {
