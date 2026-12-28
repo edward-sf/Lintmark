@@ -98,7 +98,7 @@ pub enum Kind {
 /// `format`, then by a description that starts by naming a path. `None` for a property that
 /// takes no text or is none of the kinds.
 pub fn kind(property: &Property) -> Option<Kind> {
-    if !takes_text(property.schema) {
+    if !allows(property.schema, "string") {
         return None;
     }
     let last = words(property.name).pop().unwrap_or_default();
@@ -135,17 +135,16 @@ pub fn kind(property: &Property) -> Option<Kind> {
         .or_else(|| PATH.is_match(text("description")?).then_some(Kind::Path))
 }
 
-/// Whether a schema lets its value be a string: its `type` is `string`, a list with
-/// `string` in it, or missing.
-pub(super) fn takes_text(schema: &[Member]) -> bool {
-    let string = |value: &Value| matches!(&value.json, Json::String(name) if name == "string");
+/// A missing type does not restrict the value. A list permits any of its members.
+pub(super) fn allows(schema: &[Member], kind: &str) -> bool {
+    let matches_kind = |value: &Value| matches!(&value.json, Json::String(name) if name == kind);
     match get(schema, "type") {
         None => true,
         Some(Value {
             json: Json::Array(types),
             ..
-        }) => types.iter().any(string),
-        Some(value) => string(value),
+        }) => types.iter().any(matches_kind),
+        Some(value) => matches_kind(value),
     }
 }
 

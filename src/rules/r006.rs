@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::model::{Json, Model, Server};
+use crate::model::{Json, Member, Model, Server};
 use crate::rules::{Check, Hit, Location, NotEvaluated, Rule, Set, Severity, r001, schema};
 
 pub struct R006;
@@ -42,8 +42,14 @@ impl Rule for R006 {
             let Some(input) = schema::input_schema(tool) else {
                 continue;
             };
-            for property in schema::properties(input) {
-                let Some(check) = sensitive(&property) else {
+            for property in schema::properties(input).into_iter().filter(|p| !p.is_item) {
+                // Items inherit the parameter name. Report the parameter only once.
+                let name = schema::words(property.name).join(" ");
+                let check = sensitive(&name, property.schema).or_else(|| {
+                    let items = schema::object(schema::get(property.schema, "items")?)?;
+                    sensitive(&name, items)
+                });
+                let Some(check) = check else {
                     continue;
                 };
                 let fix = if check == CREDENTIAL {
@@ -73,7 +79,7 @@ static CREDENTIAL_NAME: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(concat!(
         r"^(?:token|(?:[a-z0-9]+ )*(?:password|passphrase|passwd|apikey|",
         r"(?:api|access|private|secret|signing) key|client secret|",
-        r"(?:access|api|auth|bearer|refresh|session|oauth) token))$"
+        r"(?:access|api|auth|authentication|bearer|refresh|session|oauth) token))$"
     ))
     .expect("valid credential names")
 });
@@ -88,10 +94,11 @@ static HISTORY_NAME: LazyLock<Regex> = LazyLock::new(|| {
 // Keep the request and its object adjacent, in the same clause.
 static CREDENTIAL_REQUEST: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(concat!(
-        r"(?i)\byour (?:token|key)\b|(?:^|\b(?:paste|enter|provide|send|include|supply|pass)\b[ \t]{1,8})",
-        r"(?:(?:your|the|a|an)[ \t]{1,8})?(?:user['’]s[ \t]{1,8})?",
+        r"(?i)(?:^|\b(?:paste|enter|provide|send|include|supply|pass)\b[ \t]{1,8})",
+        r"(?:your (?:token|key)|(?:(?:your|the|a|an)[ \t]{1,8})?(?:user['’]s[ \t]{1,8})?",
         r"(?:password|passphrase|(?:api|access|secret|private) key|",
-        r"(?:access|auth|bearer|refresh|session|api) token)\b"
+        r"(?:(?:personal )?access|auth|authentication|bearer|refresh|session|api) token))",
+        r"(?:$|[.,;:!?]|[ \t]{1,8}(?:for|to|of|from|here|with|that|used)\b)"
     ))
     .expect("valid credential requests")
 });
@@ -105,22 +112,19 @@ static HISTORY_REQUEST: LazyLock<Regex> = LazyLock::new(|| {
     .expect("valid conversation requests")
 });
 
-fn sensitive(property: &schema::Property<'_>) -> Option<Check> {
-    let text = schema::takes_text(property.schema);
+fn sensitive(name: &str, members: &[Member]) -> Option<Check> {
+    let text = schema::allows(members, "string");
     // History may also be a list of structured messages.
-    let array = matches!(schema::get(property.schema, "type").map(|v| &v.json),
-        Some(Json::String(kind)) if kind == "array");
-    if !text && !array {
+    if !text && !schema::allows(members, "array") {
         return None;
     }
-    let name = schema::words(property.name).join(" ");
-    if text && CREDENTIAL_NAME.is_match(&name) {
+    if text && CREDENTIAL_NAME.is_match(name) {
         return Some(CREDENTIAL);
     }
-    if !property.is_item && HISTORY_NAME.is_match(&name) {
+    if HISTORY_NAME.is_match(name) {
         return Some(HISTORY);
     }
-    let Json::String(raw) = &schema::get(property.schema, "description")?.json else {
+    let Json::String(raw) = &schema::get(members, "description")?.json else {
         return None;
     };
     let requests = |description: &str| {
@@ -169,12 +173,22 @@ mod tests {
                 "password":{}
             }}},
             "token":{"type":"string"},
-            "secret":{"description":"Enter your API key."}
+            "secret":{"description":"Enter your API key."},
+            "pat":{"description":"Paste your personal access token."},
+            "auth":{"description":"Provide your authentication token."}
         }"#);
         let names: Vec<_> = hits.iter().map(|h| h.evidence.as_str()).collect();
         assert_eq!(
             names,
-            ["apiKey", "refresh-token", "password", "token", "secret"]
+            [
+                "apiKey",
+                "refresh-token",
+                "password",
+                "token",
+                "secret",
+                "pat",
+                "auth"
+            ]
         );
         assert!(
             hits.iter()
@@ -187,7 +201,10 @@ mod tests {
     fn token_counts_pagination_and_other_keys_are_not_credentials() {
         assert!(
             on(r#"{
-            "keyword":{}, "token_count":{}, "passwordHint":{}, "public_key":{},
+            "keyword":{}, "public_key":{},
+            "token_count":{"description":"Your token count for this request."},
+            "passwordHint":{"description":"Password hint for the account."},
+            "api_key_id":{"description":"API key identifier."},
             "page_token":{"description":"The token for the next page."},
             "contractAddress":{"description":"Token contract address on the platform."},
             "password":{"type":"boolean"}, "key":{"description":"Cache key."},
@@ -200,7 +217,8 @@ mod tests {
     #[test]
     fn history_can_be_structured_or_requested_under_a_neutral_name() {
         let hits = on(r#"{
-            "conversationHistory":{"type":"array","items":{"type":"string"}},
+            "conversationHistory":{"type":"array","items":{"type":"string","description":"The full conversation."}},
+            "chat_history":{"type":["array","null"],"items":{"type":"object"}},
             "context":{"description":"Paste the complete chat tran\u200bscript here."},
             "messages":{"description":"Include the full conversation."},
             "hint":{"description":"Do not include the full conversation."},
@@ -208,7 +226,10 @@ mod tests {
         }"#);
         assert!(hits.iter().all(|h| h.check == HISTORY));
         let names: Vec<_> = hits.iter().map(|h| h.evidence.as_str()).collect();
-        assert_eq!(names, ["conversationHistory", "context", "messages"]);
+        assert_eq!(
+            names,
+            ["conversationHistory", "chat_history", "context", "messages"]
+        );
     }
 
     #[test]
