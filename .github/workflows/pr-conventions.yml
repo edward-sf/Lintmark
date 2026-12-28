@@ -20,40 +20,29 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          python3 - <<'PY'
-          import os, re, sys
+          title='^(feat|fix|docs|chore|refactor|test|ci|perf|security|build|revert)(\([a-z0-9._-]+\))?!?: .*[^[:space:]]'
+          if [[ ! $PR_TITLE =~ $title ]]; then
+            echo "::error::Expected a Conventional Commit title such as feat(rules): add a check"
+            exit 1
+          fi
 
-          title = os.environ["PR_TITLE"].strip()
-          pattern = re.compile(
-              r"^(feat|fix|docs|chore|refactor|test|ci|perf|security|build|revert)"
-              r"(\([a-z0-9._-]+\))?!?: .+"
-          )
-          if not pattern.match(title):
-              print(f"::error::PR title does not follow Conventional Commits: '{title}'")
-              print("Expected format: <type>(<optional-scope>): <summary>")
-              print("Allowed types: feat, fix, docs, chore, refactor, test, ci, perf, security, build, revert")
-              sys.exit(1)
-          print(f"PR title valid: {title}")
-          PY
-
-      - name: Validate head branch naming convention
+      - name: Validate branch name and PR target
         env:
           HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          python3 - <<'PY'
-          import os, re, sys
+          epic='^epic/([a-z0-9][a-z0-9._-]*/)*[a-z0-9][a-z0-9._-]*$'
+          task='^(feat|fix|docs|chore|refactor|test|ci|perf|security|release)/[1-9][0-9]*-[a-z0-9]+([.-][a-z0-9]+)*$'
+          standalone='^(docs|chore|ci|security)/[a-z][a-z0-9]*([.-][a-z0-9]+)*$'
 
-          branch = os.environ["HEAD_REF"].strip()
-          allowed = re.compile(
-              r"^("
-              r"(feat|fix|docs|chore|refactor|test|ci|perf|security|release)/[a-z0-9][a-z0-9._-]*"
-              r"|(dependabot|renovate)/.+"
-              r")$"
-          )
-          if not allowed.match(branch):
-              print(f"::error::Branch name does not match convention: '{branch}'")
-              print("Expected format: <type>/<issue-number>-<short-kebab-summary> or <type>/<short-kebab-summary>")
-              print("Allowed prefixes: feat/, fix/, docs/, chore/, refactor/, test/, ci/, perf/, security/, release/")
-              sys.exit(1)
-          print(f"Branch name valid: {branch}")
-          PY
+          if [[ $HEAD_REF == dependabot/* || $HEAD_REF == renovate/* ]]; then
+            exit 0
+          fi
+          if [[ $BASE_REF == main && ( $HEAD_REF =~ $epic || $HEAD_REF =~ $standalone ) ]]; then
+            exit 0
+          fi
+          if [[ $BASE_REF =~ $epic && $HEAD_REF =~ $task ]]; then
+            exit 0
+          fi
+          echo "::error::Target the parent epic/** from <type>/<issue>-<summary>. Target main from epic/** or an unnumbered docs/, chore/, ci/ or security/ branch."
+          exit 1

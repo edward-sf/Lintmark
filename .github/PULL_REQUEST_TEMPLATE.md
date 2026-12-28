@@ -1,9 +1,17 @@
 ## Summary
 <!-- Briefly describe what this PR changes and why. -->
 
-## Linked Issue
-<!-- Use `Closes #<number>` for the sub-issue this PR completes, or `Refs #<number>` if a later PR will complete it. -->
-Closes #
+## Scope and issues
+<!-- Task → parent epic branch. Use Refs #<task>. -->
+<!-- Epic → main. List task PRs and use Closes #<number> for each completed task and the completed epic. -->
+<!-- Standalone docs or maintenance → main. Close no issue. Apply area labels and milestone in all cases. -->
+
+## Review
+<!-- Keep suspected advisories out of the PR and public issues. Raise privately with the owner for joint triage. -->
+<!-- Record the reviewed commit, outcome and follow-up issue links. Remove inapplicable items. -->
+- [ ] An independent subagent reviewed the task diff against its parent epic or the settled epic diff against main.
+- [ ] The parent agent triaged findings, verified Fix now and Major fixes in this PR and tracked remaining actionable findings under an epic or in the backlog.
+- [ ] For PRs to main, leave the merge to the owner.
 
 ## Type of Change
 - [ ] `feat` — New feature or capability

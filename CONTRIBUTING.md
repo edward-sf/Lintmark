@@ -6,10 +6,10 @@ Welcome to `Lintmark`! This document establishes the repository workflow, branch
 
 ## 1. Branch Protection (`main`)
 
-Where GitHub offers rulesets to this repository, the `main` branch is protected by an active GitHub Repository Ruleset (**Protect main**) and these settings; `SECURITY.md` lists any protection GitHub does not offer it:
+Only the repository owner merges into `main`. Leave reviewed PRs for the owner and keep auto-merge off. The repository settings and **Protect main** ruleset must support the following workflow.
 
 - **Pull Requests required:** Direct pushes to `main` are blocked; every change lands via a PR.
-- **Linear history enforced:** Merge commits are disabled; **Squash & Merge** is the default (using the PR title as the commit subject), with Rebase & Merge available when multi-commit history is intentional.
+- **Merge methods.** Enable merge commits and squash merging and leave linear history off. The owner uses **Create a merge commit** for epic PRs and **Squash and merge** for security advisory fixes.
 - **Force pushes & deletions blocked:** `main` cannot be force-pushed or deleted.
 - **Required status checks:** `PR Conventions`, `Secret scan`, and the nine checks of the `CI` workflow: `Format`, `Lint`, `Test (Linux)`, `Test (macOS)`, `Test (Windows)`, `Build`, `Audit`, `Package` and `Release workflow`. CodeQL analyses the Rust code and the workflow files on every pull request and reports to the Security tab; it is not a required check.
 - **Conversation resolution:** All PR review threads must be resolved prior to merge.
@@ -17,21 +17,18 @@ Where GitHub offers rulesets to this repository, the `main` branch is protected 
 
 ---
 
-## 2. Branch Naming Convention
+## 2. Branches and PR targets
 
-All feature and maintenance branches must follow:
+| Work | Cut from and target | Head branch |
+| :--- | :--- | :--- |
+| One roadmap epic | Latest `main` | `epic/**`, preferably `epic/<epic-number>-<short-kebab-summary>` |
+| One task | Latest tip of its parent epic | `<type>/<issue-number>-<short-kebab-summary>` |
+| Small standalone docs or maintenance change without an issue | `main` | `docs/`, `chore/` or `ci/` plus an unnumbered summary |
+| Private advisory fix agreed with the owner | `main` | `security/<neutral-summary>` in a private fork or other owner-approved private repository |
 
-```text
-<type>/<issue-number>-<short-kebab-summary>
-```
+Use lowercase names. Dotted version numbers are allowed in summaries. For example, cut `epic/10-rule-set-and-ci-contract` from `main`. Cut `feat/12-detect-sensitive-parameters` from that epic and open its PR back to the same epic. Land tasks through PRs. The epic PR brings the integrated changes back to `main`.
 
-For small maintenance or documentation changes that have no sub-issue, and only for those, `<issue-number>-` is omitted:
-
-```text
-<type>/<short-kebab-summary>
-```
-
-A pull request from such a branch closes no issue.
+The `PR Conventions` check validates branch names and the kind of target. Verify the actual parent issue when choosing the epic. CI, CodeQL and secret scanning run on PRs to and pushes on both `main` and `epic/**`.
 
 ### Allowed Prefixes (`<type>`)
 
@@ -45,10 +42,10 @@ A pull request from such a branch closes no issue.
 | `test/` | Adding or improving tests / fixtures |
 | `ci/` | GitHub Actions and automation workflows |
 | `perf/` | Performance and throughput improvements |
-| `security/` | Security fixes and hardening |
+| `security/` | Numbered hardening tasks or unnumbered private advisory fixes |
 | `release/` | Release preparation branches |
 
-> Automated dependency bots (`dependabot/*`, `renovate/*`) are automatically exempted by CI.
+> Automated dependency branches (`dependabot/*`, `renovate/*`) are exempt from the branch check. The title check still applies.
 
 **Examples:**
 
@@ -91,10 +88,18 @@ All pre-GA work is tracked under the single **`v1.0.0`** GitHub Milestone:
 
 - **`[v0.N.0]` Parent Issues (`epic`):** Track each vertical release phase and its exit criteria.
 - **Sub-Issues:** Linked natively under their parent phase issue.
-- **Linking PRs:** The pull request that completes a sub-issue uses `Closes #<number>` in its description, so merging it closes the sub-issue and updates its parent's progress; when a sub-issue needs a second pull request, the earlier one uses `Refs #<number>`.
-- **Labels and milestone on PRs:** Every pull request carries the same `area:*` labels and the same milestone as the sub-issue it addresses. A pull request with no sub-issue takes the `area:*` label for what it changes and the milestone its work belongs to, which is `v1.0.0` until that release is out.
+- **Task PRs.** Keep one sub-issue per branch and PR. Use `Refs #<task>` on each PR to the epic. [GitHub interprets closing keywords only on PRs targeting the default branch](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue).
+- **Epic PRs.** List the included task PRs. Use a separate `Closes #<number>` for each completed task and for the epic once its exit criteria are met. Use `Refs` for unfinished work.
+- **Labels and milestone.** Copy the linked task or epic's `area:*` labels and milestone. If the issue lacks area labels or the PR has no issue, use the affected areas and the applicable milestone. Standalone maintenance and documentation PRs close no issue.
 
-Each sub-issue is sized for one or two focused pull requests. Each sub-issue owns one branch, named `<type>/<issue-number>-<short-kebab-summary>`. No branch carries work for two issues. Each pull request addresses exactly one sub-issue. The pull request that completes it uses `Closes #<number>`; when a sub-issue needs a second pull request, the earlier one uses `Refs #<number>`.
+### Review and triage
+
+Match the implementation model to the task's complexity and risk. Use a smaller model for routine changes and a more capable one for work that crosses components or affects security guarantees.
+
+- **Every task PR** needs an independent subagent review of the full diff against its parent epic.
+- **Every epic PR** needs a fresh subagent review of the settled diff against current `main` after the task PRs have landed. Check interactions across tasks and the epic's exit criteria. Re-review subsequent changes before handing off to the owner.
+- **The parent agent** triages findings from both reviews. Fix and verify **Fix now** and **Major** findings in the current PR. Open or link issues for remaining actionable findings under the appropriate epic or in the backlog. Record the review outcome and follow-up links on the PR.
+- **Suspected security advisories** go directly and privately to the owner for joint triage. Reviewers report them privately to the parent agent. Omit them from PR comments, summaries and public issues. Follow [the security policy](SECURITY.md).
 
 ---
 
@@ -102,8 +107,8 @@ Each sub-issue is sized for one or two focused pull requests. Each sub-issue own
 
 Before requesting review or merging a PR, verify:
 
-1. Branch name and PR title pass the `PR Conventions` check.
-2. PR links its one sub-issue with `Closes #N`, or `Refs #N` if a later PR will complete it, and carries that sub-issue's `area:*` labels and milestone.
+1. Branch name, PR target and title pass `PR Conventions`. The base matches the intended parent.
+2. Issue references, labels and milestone follow section 4. Complete the applicable review and triage before merge.
 3. Tests cover both happy paths and failure/edge cases, and the checks pass locally:
 
    ```bash

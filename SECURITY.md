@@ -19,6 +19,12 @@ Please include:
 
 You can expect an initial acknowledgment within **48 hours** and a remediation timeline once reproduced.
 
+## Advisories found during review
+
+Raise suspected advisories directly and privately with the owner for joint triage. Keep details out of PR descriptions, comments and public issues. Subagent reviewers pass them privately to the parent agent, who contacts the owner.
+
+Coordinate the fix with the owner in a private fork or another private repository the owner selects. Cut a neutrally named `security/` branch from `main`. Never push it to the public repository. The owner uses **Squash and merge** to bring the advisory fix into `main`.
+
 ## Core Security Invariants in Scope
 
 - **Inert static scan:** a scan of a config, a saved `tools/list` response or a pin file starts no process and opens no network connection. Only the collector can do either, and its live half is absent from a build without the live feature.
