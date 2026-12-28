@@ -1,4 +1,4 @@
-//! What R004 and R005 read in a tool's input schema: its properties at every depth, and
+//! What R004, R005 and R006 read in a tool's input schema: its properties at every depth, and
 //! whether a property is a command, a path or a web address.
 
 use std::sync::LazyLock;
@@ -41,6 +41,8 @@ pub fn input_schema(tool: &Tool) -> Option<&[Member]> {
 /// the name of the property.
 pub struct Property<'a> {
     pub name: &'a str,
+    /// An item schema inherits the enclosing array's name.
+    pub is_item: bool,
     /// Where the property's schema starts.
     pub position: Position,
     pub schema: &'a [Member],
@@ -59,6 +61,7 @@ pub fn properties(schema: &[Member]) -> Vec<Property<'_>> {
         };
         found.push(Property {
             name: &member.name,
+            is_item: false,
             position: member.value.position,
             schema: property,
         });
@@ -68,6 +71,7 @@ pub fn properties(schema: &[Member]) -> Vec<Property<'_>> {
         {
             found.push(Property {
                 name: &member.name,
+                is_item: true,
                 position: items.position,
                 schema: item,
             });
@@ -133,7 +137,7 @@ pub fn kind(property: &Property) -> Option<Kind> {
 
 /// Whether a schema lets its value be a string: its `type` is `string`, a list with
 /// `string` in it, or missing.
-fn takes_text(schema: &[Member]) -> bool {
+pub(super) fn takes_text(schema: &[Member]) -> bool {
     let string = |value: &Value| matches!(&value.json, Json::String(name) if name == "string");
     match get(schema, "type") {
         None => true,
@@ -147,7 +151,7 @@ fn takes_text(schema: &[Member]) -> bool {
 
 /// The words of a name, lowercased: split at `_`, `-`, `.`, spaces and before each capital
 /// letter that follows a lowercase letter or a digit.
-fn words(name: &str) -> Vec<String> {
+pub(super) fn words(name: &str) -> Vec<String> {
     let mut words: Vec<String> = Vec::new();
     let mut previous: Option<char> = None;
     for character in name.chars() {

@@ -49,6 +49,11 @@ expression: report
           "rule": "R005",
           "status": "not-evaluated",
           "reason": "no-definitions"
+        },
+        {
+          "rule": "R006",
+          "status": "not-evaluated",
+          "reason": "no-definitions"
         }
       ],
       "findings": []
